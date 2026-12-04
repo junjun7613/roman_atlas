@@ -1665,9 +1665,11 @@ export async function queryAtagLinkings(edcsId: string): Promise<AtagLinking[]> 
  * by the id embedded in that URL rather than relying on a literal id triple.
  *
  * Schema (ns: = https://example.org/inscription-ref/ns#):
- *   ?doc a bibo:BookSection ; dct:title / dct:creator / bibo:pages /
- *        dct:source / dct:isPartOf ?container
- *   ?container a bibo:Book ; dct:title / bibo:doi
+ *   ?doc a bibo:BookSection | bibo:AcademicArticle | bibo:Book ;
+ *        dct:title / dct:creator / bibo:pages / bibo:doi / dct:source / dct:isPartOf ?container
+ *   ?container a bibo:Book | bibo:Journal ; dct:title / bibo:doi
+ *   (book chapters carry the DOI on the book or chapter, journal articles on the
+ *    article itself; whole books have no container)
  *   ?insc a ns:Inscription ; owl:sameAs <https://db.edcs.eu/...p_edcs_id=EDCS-ID>
  *   ?mention ns:refersTo ?insc ; dct:isPartOf ?doc ; ns:rawRef "CIL, VIII, 26274" ;
  *            ns:hasRelation ?rel ; ns:locationType "body"|"note" ;
@@ -1677,7 +1679,7 @@ export async function queryAtagLinkings(edcsId: string): Promise<AtagLinking[]> 
  *   ?b rdf:value "..."
  *
  * NOTE on grouping: each mention links to its source document via
- * `?mention dct:isPartOf ?doc` (?doc a bibo:BookSection). We group by that edge,
+ * `?mention dct:isPartOf ?doc` (?doc a book chapter, journal article or book). We group by that edge,
  * so when the graph holds several documents each one keeps only the excerpts that
  * actually cite the inscription from within it — documents no longer share one
  * another's excerpts.
@@ -1729,7 +1731,9 @@ export async function queryLiteratureReferences(edcsId: string): Promise<Literat
       # dct:isPartOf, so each mention attaches to its own document.
       OPTIONAL {
         ?mention dct:isPartOf ?doc .
-        ?doc a bibo:BookSection .
+        # The citing unit: a book chapter, a journal article (OpenEdition) or a whole book.
+        VALUES ?docType { bibo:BookSection bibo:AcademicArticle bibo:Book }
+        ?doc a ?docType .
         OPTIONAL { ?doc dct:title ?title }
         OPTIONAL { ?doc dct:creator ?creator }
         OPTIONAL { ?doc bibo:pages ?pages }
@@ -1921,7 +1925,9 @@ export async function queryLiteratureReferencesBatch(
       }
       OPTIONAL {
         ?mention dct:isPartOf ?doc .
-        ?doc a bibo:BookSection .
+        # The citing unit: a book chapter, a journal article (OpenEdition) or a whole book.
+        VALUES ?docType { bibo:BookSection bibo:AcademicArticle bibo:Book }
+        ?doc a ?docType .
         OPTIONAL { ?doc dct:title ?title }
         OPTIONAL { ?doc dct:creator ?creator }
         OPTIONAL { ?doc bibo:pages ?pages }
