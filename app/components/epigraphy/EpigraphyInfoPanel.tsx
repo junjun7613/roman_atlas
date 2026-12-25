@@ -82,20 +82,27 @@ type Props = {
   // card and to drive the network query.
   selectedEdcsId: string | null;
   onClose: () => void;
+  // Active tab, controlled by the parent so it can open the panel on Stats.
+  section: Section;
+  onSectionChange: (section: Section) => void;
   // Select an inscription by id — used by the RAG panel to jump to a cited
   // inscription within the current result set.
   onSelectInscription?: (edcsId: string) => void;
+  // Show the selected inscription's location on the map.
+  onShowOnMap: (lat: number, lon: number) => void;
 };
 
-type Section = "card" | "refs" | "stats" | "rag";
+export type Section = "card" | "refs" | "stats" | "rag";
 
 export default function EpigraphyInfoPanel({
   rows,
   selectedEdcsId,
   onClose,
+  section,
+  onSectionChange: setSection,
   onSelectInscription,
+  onShowOnMap,
 }: Props) {
-  const [section, setSection] = useState<Section>("card");
   // When set, the network dialog is open for this EDCS id.
   const [networkOpen, setNetworkOpen] = useState(false);
   const [networkData, setNetworkData] = useState<InscriptionNetworkData[]>([]);
@@ -238,52 +245,35 @@ export default function EpigraphyInfoPanel({
   return (
     <>
     <div className="flex flex-col h-full min-h-0 bg-card">
-      <div className="flex items-center justify-between px-3 py-2 border-b border-border">
-        <div className="flex gap-1 text-xs">
-          <button
-            onClick={() => setSection("card")}
-            className={
-              "px-3 py-1 rounded " +
-              (section === "card"
-                ? "bg-primary text-primary-foreground"
-                : "border border-border")
-            }
-          >
-            Details
-          </button>
-          <button
-            onClick={() => setSection("refs")}
-            className={
-              "px-3 py-1 rounded " +
-              (section === "refs"
-                ? "bg-primary text-primary-foreground"
-                : "border border-border")
-            }
-          >
-            Literature
-          </button>
-          <button
-            onClick={() => setSection("stats")}
-            className={
-              "px-3 py-1 rounded " +
-              (section === "stats"
-                ? "bg-primary text-primary-foreground"
-                : "border border-border")
-            }
-          >
-            Stats ({stats.totalInscriptions})
-          </button>
-          <button
-            onClick={() => setSection("rag")}
-            className={
-              "px-3 py-1 rounded " +
-              (section === "rag"
-                ? "bg-primary text-primary-foreground"
-                : "border border-border")
-            }
-          >
-            AI
-          </button>
+      <div className="flex items-center justify-between px-3 border-b border-border">
+        <div className="flex gap-4 text-sm">
+          {(
+            [
+              ["card", "Details"],
+              ["refs", "Literature"],
+              ["stats", `Stats (${stats.totalInscriptions})`],
+              ["rag", "AI"],
+            ] as [Section, string][]
+          )
+            // Details and Literature describe one inscription.
+            .filter(
+              ([key]) => selectedRow || key === "stats" || key === "rag",
+            )
+            .map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setSection(key)}
+              aria-pressed={section === key}
+              className={
+                "border-b-2 py-2 " +
+                (section === key
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground")
+              }
+            >
+              {label}
+            </button>
+          ))}
         </div>
         <button
           onClick={onClose}
@@ -317,7 +307,7 @@ export default function EpigraphyInfoPanel({
           <>
             {!selectedRow ? (
               <p className="text-sm text-muted-foreground">
-                Select an inscription from the table or map
+                Select an inscription from the results or map
               </p>
             ) : (
               <div className="flex flex-col gap-3">
@@ -354,6 +344,14 @@ export default function EpigraphyInfoPanel({
                       <dd className="tabular-nums">
                         {selectedRow.lat.toFixed(4)},{" "}
                         {selectedRow.lon.toFixed(4)}
+                        <button
+                          onClick={() =>
+                            onShowOnMap(selectedRow.lat!, selectedRow.lon!)
+                          }
+                          className="ml-3 text-primary hover:underline"
+                        >
+                          View on map
+                        </button>
                       </dd>
                     </>
                   )}
@@ -433,7 +431,7 @@ export default function EpigraphyInfoPanel({
           <>
             {!selectedRow ? (
               <p className="text-sm text-muted-foreground">
-                Select an inscription from the table or map
+                Select an inscription from the results or map
               </p>
             ) : refsLoading ? (
               <p className="text-sm text-muted-foreground">Loading literature…</p>

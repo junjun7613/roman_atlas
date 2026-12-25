@@ -15,6 +15,8 @@ type Props = {
   onChange: (values: string[]) => void;
   placeholder?: string;
   emptyHint?: string;
+  // Start with the option list open.
+  defaultOpen?: boolean;
 };
 
 export default function TagMultiSelect({
@@ -23,8 +25,9 @@ export default function TagMultiSelect({
   onChange,
   placeholder = "Select…",
   emptyHint,
+  defaultOpen = false,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [query, setQuery] = useState("");
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -63,10 +66,19 @@ export default function TagMultiSelect({
     <div className="relative" ref={ref}>
       <div
         onClick={() => setOpen((v) => !v)}
-        className="min-h-[32px] px-2 py-1 text-sm border border-border rounded bg-card cursor-pointer flex flex-wrap gap-1 items-center"
+        className={
+          "min-h-[34px] px-2 py-1 text-sm border border-border rounded bg-card cursor-pointer flex flex-wrap gap-1 items-center " +
+          // An open, empty box is covered by the dropdown's own filter input.
+          (open && selected.length === 0 ? "invisible" : "")
+        }
       >
         {selected.length === 0 ? (
-          <span className="text-muted-foreground">{placeholder}</span>
+          <span className="flex flex-1 items-center justify-between text-muted-foreground">
+            {placeholder}
+            <span aria-hidden="true" className="text-[10px]">
+              ▼
+            </span>
+          </span>
         ) : (
           selected.map((v) => (
             <span
@@ -93,13 +105,18 @@ export default function TagMultiSelect({
       </div>
 
       {open && (
-        <div className="absolute z-30 mt-1 w-full max-h-72 overflow-auto bg-popover border border-border rounded shadow-lg">
+        <div
+          className={
+            "absolute z-30 w-full max-h-72 overflow-auto bg-popover border border-border rounded shadow-lg " +
+            (selected.length === 0 ? "top-0" : "top-full mt-1")
+          }
+        >
           <div className="p-2 sticky top-0 bg-popover border-b border-border">
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter…"
+              placeholder="Type to filter…"
               className="w-full px-2 py-1 text-sm border border-border rounded bg-card"
               autoFocus
             />

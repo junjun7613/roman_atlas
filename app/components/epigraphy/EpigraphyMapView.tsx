@@ -5,6 +5,7 @@ import {
   TileLayer,
   Marker,
   Popup,
+  CircleMarker,
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
@@ -37,7 +38,14 @@ type Props = {
   // `results` whose coordinates fall inside the shape, or null when the
   // selection is cleared (so the parent can fall back to the full set).
   onRegionFilter: (rows: InscriptionResult[] | null) => void;
+  // Location to center on and ring. Pass a new object to center again on the
+  // same spot; null removes the ring.
+  focus: MapFocus | null;
 };
+
+export type MapFocus = { lat: number; lon: number };
+
+const FOCUS_ZOOM = 10;
 
 type Mode = "markers" | "heatmap" | "hidden";
 
@@ -112,6 +120,24 @@ function HeatLayer({
     };
   }, [map, points, maxIntensity]);
   return null;
+}
+
+function FocusRing({ focus }: { focus: MapFocus }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView(
+      [focus.lat, focus.lon],
+      Math.max(map.getZoom(), FOCUS_ZOOM),
+    );
+  }, [map, focus]);
+  return (
+    <CircleMarker
+      center={[focus.lat, focus.lon]}
+      radius={28}
+      interactive={false}
+      pathOptions={{ color: "#dc2626", weight: 4, fillOpacity: 0.1 }}
+    />
+  );
 }
 
 // Region-selection overlay. Drawing is done with native Leaflet drag handlers
@@ -257,6 +283,7 @@ export default function EpigraphyMapView({
   results,
   onSelect,
   onRegionFilter,
+  focus,
 }: Props) {
   const [mode, setMode] = useState<Mode>("markers");
   const [drawing, setDrawing] = useState<null | "rectangle" | "circle">(null);
@@ -559,6 +586,7 @@ export default function EpigraphyMapView({
           focusPlace={focusPlace}
         />
 
+        {focus && <FocusRing focus={focus} />}
         <RegionSelect
           results={results}
           active={drawing !== null}

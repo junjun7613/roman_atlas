@@ -3,10 +3,15 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import SearchPanel from "@/app/components/epigraphy/SearchPanel";
+import SearchBox, {
+  type Suggestion,
+} from "@/app/components/epigraphy/SearchBox";
+import FilterChips from "@/app/components/epigraphy/FilterChips";
+import ResultSnippets from "@/app/components/epigraphy/ResultSnippets";
 import ResultsList from "@/app/components/epigraphy/ResultsList";
 import ResizableSplit from "@/app/components/epigraphy/ResizableSplit";
-import TimeSlider from "@/app/components/epigraphy/TimeSlider";
+import type { Section } from "@/app/components/epigraphy/EpigraphyInfoPanel";
+import type { MapFocus } from "@/app/components/epigraphy/EpigraphyMapView";
 import type { SearchFilters } from "@/app/lib/epigraphy/queries";
 import type { InscriptionResult } from "@/app/lib/epigraphy/types";
 import {
@@ -28,6 +33,13 @@ const EpigraphyInfoPanel = dynamic(
 );
 
 const PAGE_SIZE = 50;
+
+type Tab = "list" | "map" | "table";
+const TABS: [Tab, string][] = [
+  ["list", "List"],
+  ["map", "Map"],
+  ["table", "Table"],
+];
 
 // Slider bounds = observed dating range across the static index (BC negative).
 const TIME_MIN = -300;
@@ -60,9 +72,24 @@ export default function EpigraphyPage() {
   const [indexLoading, setIndexLoading] = useState(true);
   const [indexErr, setIndexErr] = useState<string | null>(null);
 
-  const [pendingFilters, setPendingFilters] = useState<SearchFilters>({});
+  // Text in the search box. Only becomes part of `committedFilters` on submit;
+  // the filter chips commit immediately.
+  const [query, setQuery] = useState("");
   const [committedFilters, setCommittedFilters] =
     useState<SearchFilters | null>(null);
+  // The landing page shows only the search box. "Browse map" leaves it without
+  // running a search, so this is separate from `committedFilters`.
+  const [started, setStarted] = useState(false);
+  const [tab, setTab] = useState<Tab>("list");
+  // Mount the map on first visit to its tab, then keep it mounted so its
+  // position and drawn region survive tab switches.
+  const [mapMounted, setMapMounted] = useState(false);
+  // Set by "View on map"; only applies while that inscription stays selected.
+  const [mapFocus, setMapFocus] = useState<
+    (MapFocus & { id: string | null }) | null
+  >(null);
+  const [showInfo, setShowInfo] = useState(false);
+  const [section, setSection] = useState<Section>("card");
   // EDCS-IDs inside the drawn region, or null when no region is active. We
   // store IDs (not rows) so the set stays valid as `matched` changes.
   const [regionIds, setRegionIds] = useState<Set<string> | null>(null);
@@ -72,13 +99,6 @@ export default function EpigraphyPage() {
   // contains `timeYear`. Drives the map, table, and info panel together.
   const [timeYear, setTimeYear] = useState(TIME_DEFAULT);
   const [timeEnabled, setTimeEnabled] = useState(false);
-  const [showSidebar, setShowSidebar] = useState(true);
-  // Per-panel visibility. The three content panels (map / table / info) can be
-  // shown/hidden independently; the resizable splits collapse around whatever
-  // is hidden so the survivors fill the freed space.
-  const [showMap, setShowMap] = useState(true);
-  const [showTable, setShowTable] = useState(true);
-  const [showInfo, setShowInfo] = useState(true);
 
   // Load local index once at startup.
   useEffect(() => {
@@ -100,11 +120,10 @@ export default function EpigraphyPage() {
     };
   }, []);
 
-  // Live facet counts off the working (pending) filters.
   const liveFacetCounts = useMemo(() => {
     if (allRows.length === 0) return null;
-    return computeFacetCounts(allRows, pendingFilters);
-  }, [allRows, pendingFilters]);
+    return computeFacetCounts(allRows, committedFilters ?? {});
+  }, [allRows, committedFilters]);
 
   // Committed search result set.
   const matched = useMemo<IndexRow[]>(() => {
@@ -160,7 +179,57 @@ export default function EpigraphyPage() {
     setRegionIds(null);
     setPage(0);
     setSelected(null);
+    setStarted(true);
   }
+
+  function submitQuery() {
+    handleSearch({ ...committedFilters, keyword: query.trim() || undefined });
+  }
+
+  // A suggestion replaces the half-typed text with a facet filter.
+  function pickSuggestion(s: Suggestion) {
+    const current = committedFilters?.[s.facet] ?? [];
+    setQuery("");
+    handleSearch({
+      ...committedFilters,
+      keyword: undefined,
+      [s.facet]: current.includes(s.value) ? current : [...current, s.value],
+    });
+  }
+
+  function goHome() {
+    setQuery("");
+    setCommittedFilters(null);
+    setRegionIds(null);
+    setPage(0);
+    setSelected(null);
+    setTimeEnabled(false);
+    setTab("list");
+    setMapMounted(false);
+    setMapFocus(null);
+    setShowInfo(false);
+    setStarted(false);
+  }
+
+  function openTab(next: Tab) {
+    setTab(next);
+    if (next === "map") setMapMounted(true);
+  }
+
+  // Picking a result shows that inscription, even if the panel was on Stats/AI.
+  const handleSelect = useCallback((id: string) => {
+    setSelected(id);
+    setSection((s) => (s === "refs" ? s : "card"));
+    setShowInfo(true);
+  }, []);
+
+  // Stats and AI cover the whole result set; the other sections need a selected
+  // inscription, so the panel closes when that drops out of the results.
+  const onResultSet = section === "stats" || section === "rag";
+  const infoOpen =
+    committedFilters !== null &&
+    showInfo &&
+    (onResultSet || effectiveRows.some((r) => r.id === selected));
 
   const handleRegionFilter = useCallback(
     (rows: InscriptionResult[] | null) => {
@@ -179,60 +248,41 @@ export default function EpigraphyPage() {
 
   const totalCount = committedFilters ? effectiveResults.length : null;
 
-  const sidebarPane = (
-    <aside className="h-full overflow-y-auto p-3 border-r border-border">
-      <SearchPanel
-        onSearch={handleSearch}
-        loading={indexLoading}
-        vocab={vocab}
-        facetCounts={liveFacetCounts}
-        onFiltersChange={setPendingFilters}
+  // The map also works without a search ("Browse map"), so users can browse
+  // reference overlays (Pleiades places, roads/rivers) and use place search.
+  // Before a search `mappableResults` is empty, so no inscription markers draw.
+  const mapPane = (
+    <div className="relative isolate h-full w-full">
+      <EpigraphyMapView
+        results={mappableResults}
+        onSelect={handleSelect}
+        onRegionFilter={handleRegionFilter}
+        focus={selected && mapFocus?.id === selected ? mapFocus : null}
       />
-    </aside>
+    </div>
   );
 
-  const statusBar = (
-    <div className="flex items-center justify-between px-3 py-1.5 border-b border-border bg-card text-sm shrink-0">
-      <div className="flex items-center gap-3">
-        {totalCount !== null ? (
-          <>
-            <span>
-              <span className="font-semibold">{totalCount}</span> results
-              {timeEnabled && (
-                <span className="ml-1 text-primary">
-                  ({timeYear < 0 ? `${-timeYear} BC` : `AD ${timeYear}`})
-                </span>
-              )}
-              {regionIds && (
-                <>
-                  <span className="ml-1 text-primary">(filtered)</span>
-                  <button
-                    onClick={() => handleRegionFilter(null)}
-                    className="ml-1 text-xs text-primary hover:underline"
-                  >
-                    Clear
-                  </button>
-                </>
-              )}
-            </span>
-            {totalCount > 0 && (
-              <span className="text-muted-foreground text-xs">
-                {page * PAGE_SIZE + 1}–
-                {Math.min((page + 1) * PAGE_SIZE, totalCount)}
-              </span>
-            )}
-          </>
-        ) : indexLoading ? (
-          <span className="text-muted-foreground">
-            Loading index…
-          </span>
-        ) : (
-          <span className="text-muted-foreground">
-            Set search filters and press &ldquo;Search&rdquo;
-          </span>
+  const emptyMessage =
+    totalCount === null
+      ? indexLoading
+        ? "Loading index…"
+        : "Enter a search or pick a filter to see inscriptions"
+      : regionIds
+        ? "No inscriptions in the selected region"
+        : "No matching inscriptions found";
+
+  const resultsPane = (
+    <section className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm text-muted-foreground md:pl-8">
+        {totalCount !== null && (
+          <span>{totalCount.toLocaleString("en-US")} results</span>
         )}
-      </div>
-      <div className="flex items-center gap-2 text-xs">
+        {regionIds && (
+          <ConstraintTag
+            label="Map region"
+            onClear={() => handleRegionFilter(null)}
+          />
+        )}
         {effectiveResults.length > 0 && (
           <button
             onClick={() =>
@@ -241,112 +291,48 @@ export default function EpigraphyPage() {
                 rowsToCsv(effectiveResults),
               )
             }
-            className="px-2 py-1 border border-border rounded hover:bg-muted"
+            className="ml-auto text-primary hover:underline"
           >
-            CSV ({effectiveResults.length})
+            Download CSV
           </button>
         )}
-        {totalCount !== null && totalCount > PAGE_SIZE && (
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => changePage(page - 1)}
-              disabled={page === 0}
-              className="px-2 py-1 border border-border rounded disabled:opacity-40"
-            >
-              ← Prev
-            </button>
-            <span className="px-1">
-              {page + 1} / {Math.ceil(totalCount / PAGE_SIZE)}
-            </span>
-            <button
-              onClick={() => changePage(page + 1)}
-              disabled={(page + 1) * PAGE_SIZE >= totalCount}
-              className="px-2 py-1 border border-border rounded disabled:opacity-40"
-            >
-              Next →
-            </button>
-          </div>
-        )}
       </div>
-    </div>
-  );
-
-  // The map is always shown — even before a search — so users can browse
-  // reference overlays (Pleiades places, roads/rivers) and use place search.
-  // Before a search `mappableResults` is empty, so no inscription markers draw.
-  const mapPane = (
-    <div className="relative h-full w-full">
-      <EpigraphyMapView
-        results={mappableResults}
-        onSelect={setSelected}
-        onRegionFilter={handleRegionFilter}
-      />
-      {/* Time slider overlay — bottom-center, above Leaflet panes (z>400). */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-3 z-[500] flex justify-center px-3">
-        <div className="pointer-events-auto w-full max-w-md">
-          <TimeSlider
-            min={TIME_MIN}
-            max={TIME_MAX}
-            year={timeYear}
-            enabled={timeEnabled}
-            onYearChange={(y) => {
-              setTimeYear(y);
-              setPage(0);
-            }}
-            onEnabledChange={(on) => {
-              setTimeEnabled(on);
-              setPage(0);
-            }}
+      {visibleResults.length === 0 ? (
+        <p className="px-4 py-2 text-sm md:pl-8">{emptyMessage}</p>
+      ) : tab === "table" ? (
+        <>
+          <div key={page} className="min-h-0 flex-1">
+            <ResultsList
+              results={visibleResults}
+              selectedEdcsId={selected}
+              onSelect={handleSelect}
+            />
+          </div>
+          <Pagination
+            page={page}
+            pageCount={Math.ceil(effectiveResults.length / PAGE_SIZE)}
+            onChange={setPage}
+          />
+        </>
+      ) : (
+        // Keyed by page so a new page starts scrolled to the top.
+        <div
+          key={page}
+          className="min-h-0 flex-1 overflow-y-auto px-1 pb-6 md:pl-5"
+        >
+          <ResultSnippets
+            results={visibleResults}
+            selectedEdcsId={selected}
+            onSelect={handleSelect}
+            keyword={committedFilters?.keyword}
+          />
+          <Pagination
+            page={page}
+            pageCount={Math.ceil(effectiveResults.length / PAGE_SIZE)}
+            onChange={setPage}
           />
         </div>
-      </div>
-    </div>
-  );
-
-  const tablePane = (
-    <div className="h-full w-full overflow-hidden min-h-0">
-      <ResultsList
-        results={visibleResults}
-        selectedEdcsId={selected}
-        onSelect={setSelected}
-        emptyMessage={
-          totalCount === null
-            ? indexLoading
-              ? "Loading index…"
-              : undefined
-            : totalCount === 0
-              ? regionIds
-                ? "No inscriptions in the selected region"
-                : "No matching inscriptions found"
-              : undefined
-        }
-      />
-    </div>
-  );
-
-  // Center column = map over table. If exactly one is shown, the split
-  // collapses to that pane; if neither is shown, a hint takes its place.
-  const centerColumn =
-    !showMap && !showTable ? (
-      <div className="h-full flex items-center justify-center text-sm text-muted-foreground p-4 text-center">
-        Enable &ldquo;Map&rdquo; or &ldquo;Table&rdquo; to view content
-      </div>
-    ) : (
-      <ResizableSplit
-        direction="vertical"
-        only={!showMap ? "second" : !showTable ? "first" : null}
-        initialFirstPct={45}
-        minFirstPct={15}
-        maxFirstPct={85}
-        first={mapPane}
-        second={tablePane}
-      />
-    );
-
-  const centerPane = (
-    <section className="h-full flex flex-col min-h-0 border-r border-border">
-      {statusBar}
-      <div className="flex-1 min-h-0">{centerColumn}</div>
+      )}
     </section>
   );
 
@@ -356,129 +342,263 @@ export default function EpigraphyPage() {
         <EpigraphyInfoPanel
           rows={effectiveRows}
           selectedEdcsId={selected}
-          onClose={() => setSelected(null)}
+          onClose={() => {
+            setSelected(null);
+            setShowInfo(false);
+          }}
+          section={section}
+          onSectionChange={setSection}
           onSelectInscription={setSelected}
+          onShowOnMap={(lat, lon) => {
+            setMapFocus({ id: selected, lat, lon });
+            openTab("map");
+          }}
         />
-      ) : (
-        <div className="h-full flex items-center justify-center text-sm text-muted-foreground p-4 text-center">
-          After searching, select an inscription to see details, network, and statistics
-        </div>
-      )}
+      ) : null}
     </aside>
   );
 
-  // Content area (right of the sidebar) = center column beside the info panel.
-  const contentArea = (
-    <ResizableSplit
-      direction="horizontal"
-      only={!showInfo ? "first" : null}
-      initialFirstPct={68}
-      minFirstPct={30}
-      maxFirstPct={88}
-      first={centerPane}
-      second={infoPane}
+  const sparqlLink = (
+    <Link
+      href="/sparql"
+      className="whitespace-nowrap text-sm text-foreground hover:underline"
+    >
+      SPARQL エンドポイント
+    </Link>
+  );
+
+  const searchBox = (
+    <SearchBox
+      value={query}
+      onChange={setQuery}
+      onSubmit={submitQuery}
+      onPick={pickSuggestion}
+      vocab={vocab}
+      autoFocus={!started}
     />
   );
 
-  return (
-    <div className="h-screen flex flex-col bg-background text-foreground">
-      <header className="px-4 py-2 border-b border-border bg-card flex items-center justify-between">
-        <div>
-          <h1 className="text-base font-semibold">
-            Roman Atlas — Inscription search (coordinate-based experimental mode)
+  const errorBanner = indexErr && (
+    <div className="p-3 text-xs text-destructive bg-destructive/10">
+      Failed to load index: {indexErr}
+    </div>
+  );
+
+  if (!started) {
+    const homeButton =
+      "rounded bg-muted px-4 py-2 text-sm hover:shadow-sm hover:ring-1 hover:ring-border";
+    return (
+      <div className="flex h-screen flex-col bg-card text-foreground">
+        <div className="flex justify-end px-6 py-4">{sparqlLink}</div>
+        {errorBanner}
+        <main className="flex flex-1 flex-col items-center px-4 pt-[14vh]">
+          <h1 className="mb-8 font-display text-6xl text-primary md:text-7xl">
+            EpigrAtlas
           </h1>
-          <p className="text-[11px] text-muted-foreground">
-            Client-side search over a static index; mapped directly from coordinates
-          </p>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Link
-            href="/sparql"
-            className="mr-2 inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-3.5 w-3.5"
-              aria-hidden="true"
+          <div className="w-full max-w-[584px]">{searchBox}</div>
+          <div className="mt-7 flex gap-3">
+            <button onClick={submitQuery} className={homeButton}>
+              Search inscriptions
+            </button>
+            <button
+              onClick={() => {
+                openTab("map");
+                setStarted(true);
+              }}
+              className={homeButton}
             >
-              <ellipse cx="12" cy="5" rx="9" ry="3" />
-              <path d="M3 5V19A9 3 0 0 0 21 19V5" />
-              <path d="M3 12A9 3 0 0 0 21 12" />
-            </svg>
-            SPARQL エンドポイント
-          </Link>
-          <span className="text-[11px] text-muted-foreground mr-1">Show:</span>
-          <PanelToggle
-            label="Search"
-            on={showSidebar}
-            onClick={() => setShowSidebar((v) => !v)}
-          />
-          <PanelToggle
-            label="Map"
-            on={showMap}
-            onClick={() => setShowMap((v) => !v)}
-          />
-          <PanelToggle
-            label="Table"
-            on={showTable}
-            onClick={() => setShowTable((v) => !v)}
-          />
-          <PanelToggle
-            label="Info"
-            on={showInfo}
-            onClick={() => setShowInfo((v) => !v)}
-          />
+              Browse map
+            </button>
+          </div>
+          <p className="mt-8 text-sm text-muted-foreground">
+            {allRows.length > 0
+              ? `${allRows.length.toLocaleString("en-US")} inscriptions, searchable by text, place and person`
+              : indexLoading
+                ? "Loading index…"
+                : ""}
+          </p>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-screen flex-col bg-card text-foreground">
+      <header className="relative z-20 shrink-0 border-b border-border px-4 pt-4 md:px-8">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+          <button
+            onClick={goHome}
+            aria-label="EpigrAtlas home"
+            className="whitespace-nowrap font-display text-3xl text-primary"
+          >
+            EpigrAtlas
+          </button>
+          <div className="min-w-[260px] max-w-[692px] flex-1">{searchBox}</div>
+          <div className="ml-auto">{sparqlLink}</div>
         </div>
+        <nav className="mt-3 flex items-center gap-6 text-sm" aria-label="View">
+          {TABS.map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => openTab(key)}
+              aria-current={tab === key ? "page" : undefined}
+              className={
+                "border-b-[3px] pb-2 " +
+                (tab === key
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground")
+              }
+            >
+              {label}
+            </button>
+          ))}
+          {committedFilters && (
+            <button
+              onClick={() => {
+                if (infoOpen && onResultSet) {
+                  setShowInfo(false);
+                } else {
+                  setSection("stats");
+                  setShowInfo(true);
+                }
+              }}
+              aria-pressed={infoOpen && onResultSet}
+              className={
+                "ml-auto pb-2 " +
+                (infoOpen && onResultSet
+                  ? "text-primary"
+                  : "text-muted-foreground hover:text-foreground")
+              }
+            >
+              Stats & AI
+            </button>
+          )}
+        </nav>
       </header>
-
-      {indexErr && (
-        <div className="p-3 text-xs text-destructive bg-destructive/10">
-          Failed to load index: {indexErr}
-        </div>
-      )}
-
-      <div className="flex-1 min-h-0">
-        <ResizableSplit
-          direction="horizontal"
-          only={showSidebar ? null : "second"}
-          initialFirstPct={20}
-          minFirstPct={12}
-          maxFirstPct={45}
-          first={sidebarPane}
-          second={contentArea}
+      <div className="relative z-10 shrink-0 border-b border-border px-4 py-2 md:px-8">
+        <FilterChips
+          filters={committedFilters ?? {}}
+          onChange={handleSearch}
+          vocab={vocab}
+          facetCounts={liveFacetCounts}
+          time={{
+            min: TIME_MIN,
+            max: TIME_MAX,
+            year: timeYear,
+            enabled: timeEnabled,
+            onYearChange: (y) => {
+              setTimeYear(y);
+              setPage(0);
+            },
+            onEnabledChange: (on) => {
+              setTimeEnabled(on);
+              setPage(0);
+            },
+          }}
         />
       </div>
+      {errorBanner}
+
+      <main className="min-h-0 flex-1">
+        <ResizableSplit
+          direction="horizontal"
+          only={infoOpen ? null : "first"}
+          initialFirstPct={54}
+          minFirstPct={25}
+          maxFirstPct={80}
+          first={
+            <div className="relative h-full">
+              <div className={tab === "map" ? "hidden" : "h-full"}>
+                {resultsPane}
+              </div>
+              {/* `invisible` rather than `hidden`: Leaflet layers fail to draw
+                  in a zero-sized container if results change meanwhile. */}
+              {mapMounted && (
+                <div
+                  className={
+                    "absolute inset-0 " + (tab === "map" ? "" : "invisible")
+                  }
+                >
+                  {mapPane}
+                </div>
+              )}
+            </div>
+          }
+          second={infoPane}
+        />
+      </main>
     </div>
   );
 }
 
-function PanelToggle({
+function ConstraintTag({
   label,
-  on,
-  onClick,
+  onClear,
 }: {
   label: string;
-  on: boolean;
-  onClick: () => void;
+  onClear: () => void;
 }) {
   return (
-    <button
-      onClick={onClick}
-      aria-pressed={on}
-      className={
-        "text-xs px-2 py-1 rounded border transition-colors " +
-        (on
-          ? "bg-primary text-primary-foreground border-primary"
-          : "border-border text-muted-foreground hover:bg-muted")
-      }
-    >
+    <span className="flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
       {label}
-    </button>
+      <button onClick={onClear} aria-label={`Clear ${label}`}>
+        ×
+      </button>
+    </span>
+  );
+}
+
+function Pagination({
+  page,
+  pageCount,
+  onChange,
+}: {
+  page: number;
+  pageCount: number;
+  onChange: (page: number) => void;
+}) {
+  if (pageCount <= 1) return null;
+  // A window of up to 10 page numbers around the current page.
+  const start = Math.max(0, Math.min(page - 5, pageCount - 10));
+  const pages = Array.from(
+    { length: Math.min(10, pageCount) },
+    (_, i) => start + i,
+  );
+  return (
+    <nav
+      aria-label="Result pages"
+      className="flex shrink-0 flex-wrap items-center gap-1 px-3 py-3 text-sm text-primary"
+    >
+      {page > 0 && (
+        <button
+          onClick={() => onChange(page - 1)}
+          className="px-2 hover:underline"
+        >
+          Previous
+        </button>
+      )}
+      {pages.map((p) => (
+        <button
+          key={p}
+          onClick={() => onChange(p)}
+          aria-label={`Page ${p + 1}`}
+          aria-current={p === page ? "page" : undefined}
+          className={
+            "min-w-8 px-1 py-1 " +
+            (p === page ? "font-semibold text-foreground" : "hover:underline")
+          }
+        >
+          {p + 1}
+        </button>
+      ))}
+      {page < pageCount - 1 && (
+        <button
+          onClick={() => onChange(page + 1)}
+          className="px-2 hover:underline"
+        >
+          Next
+        </button>
+      )}
+    </nav>
   );
 }

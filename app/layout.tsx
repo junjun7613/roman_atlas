@@ -62,7 +62,7 @@ const fontVariables = [
 ].join(' ')
 
 export const metadata: Metadata = {
-  title: 'Roman Atlas — 碑文検索',
+  title: 'EpigrAtlas — 碑文検索',
   description: 'ローマ碑文の座標ベース検索・マッピング・ネットワーク分析',
 }
 

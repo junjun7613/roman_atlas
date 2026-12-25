@@ -1,4 +1,4 @@
-# Roman Atlas - Interactive 3D Map
+# EpigrAtlas - Interactive 3D Map
 
 An interactive 3D visualization of Roman provinces, roads, and archaeological sites using Next.js 16 and Cesium.
 

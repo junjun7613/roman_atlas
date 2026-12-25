@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * A single-year time slider for the epigraphy map. When enabled, the parent
+ * A single-year time slider, shown in the "Date" filter. When enabled, the parent
  * filters inscriptions to those whose dating range contains the selected year
  * (datingFrom <= year <= datingTo). Inscriptions without dating are excluded
  * while the filter is on. An ON/OFF toggle expresses the "show all years"
@@ -21,7 +21,7 @@ export type TimeSliderProps = {
   onEnabledChange: (enabled: boolean) => void;
 };
 
-function formatYear(y: number): string {
+export function formatYear(y: number): string {
   if (y < 0) return `${-y} BC`;
   if (y === 0) return "1 BC/AD"; // there is no year 0; show a neutral label
   return `AD ${y}`;
@@ -36,7 +36,7 @@ export default function TimeSlider({
   onEnabledChange,
 }: TimeSliderProps) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-md border border-border bg-card/95 px-3 py-2 shadow-sm backdrop-blur-sm">
+    <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-3">
         <label className="flex items-center gap-1.5 text-xs font-medium">
           <input
@@ -45,7 +45,7 @@ export default function TimeSlider({
             onChange={(e) => onEnabledChange(e.target.checked)}
             className="accent-primary"
           />
-          Time filter
+          Single year
         </label>
         <span
           className={

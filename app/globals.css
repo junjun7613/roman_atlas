@@ -33,6 +33,9 @@
   --destructive: #c5372f;
   --destructive-foreground: #f6f9fb;
 
+  /* Search-result titles */
+  --link: #1a0dab;
+
   /* Scholarly semantic colors for classical languages */
   --greek: #13684b;
   --latin: #a83442;
@@ -61,6 +64,8 @@
     --ring: #35b6f4;
     --destructive: #e8605b;
     --destructive-foreground: #f6f9fb;
+
+    --link: #99c3ff;
 
     --greek: #5eb28c;
     --latin: #e17177;
@@ -91,6 +96,7 @@
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-link: var(--link);
   --color-greek: var(--greek);
   --color-latin: var(--latin);
 
