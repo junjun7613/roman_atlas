@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { IndexRow } from "@/app/lib/epigraphy/local-search";
+import { useEditorUrl } from "@/app/lib/editor";
 import { computeStats } from "@/app/lib/epigraphy/local-stats";
 import EpigraphyStatsView from "./EpigraphyStatsView";
 import { AssessmentPills } from "./AssessmentBadge";
@@ -76,11 +77,6 @@ function formatLocation(ex: LiteratureExcerpt): string {
 // than inline in this panel, for better visibility.
 const NetworkDialog = dynamic(() => import("./NetworkDialog"), { ssr: false });
 
-// ai_epigraphy_editor, for correcting the AI-extracted data. Set only in the
-// maintainers' .env.local. Hiding the link is no access control: the editor
-// itself must require a login before it is reachable from outside.
-const EDITOR_URL = process.env.NEXT_PUBLIC_EDITOR_URL;
-
 type Props = {
   // The current effective row set (search- and region-filtered). Drives the
   // statistics section.
@@ -110,6 +106,7 @@ export default function EpigraphyInfoPanel({
   onSelectInscription,
   onShowOnMap,
 }: Props) {
+  const editorUrl = useEditorUrl();
   // When set, the network dialog is open for this EDCS id.
   const [networkOpen, setNetworkOpen] = useState(false);
   const [networkData, setNetworkData] = useState<InscriptionNetworkData[]>([]);
@@ -327,9 +324,9 @@ export default function EpigraphyInfoPanel({
                   >
                     {selectedRow.id}
                   </a>
-                  {EDITOR_URL && (
+                  {editorUrl && (
                     <a
-                      href={`${EDITOR_URL}?edcs=${encodeURIComponent(selectedRow.id)}`}
+                      href={`${editorUrl}?edcs=${encodeURIComponent(selectedRow.id)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-sm text-primary hover:underline"

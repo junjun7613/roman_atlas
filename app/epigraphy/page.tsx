@@ -28,6 +28,7 @@ import {
   type IndexRow,
 } from "@/app/lib/epigraphy/local-search";
 import { loadLocalIndex } from "@/app/lib/epigraphy/local-index";
+import { EDITOR_SIGN_IN_URL, useEditorUrl } from "@/app/lib/editor";
 import { rowsToCsv, downloadCsv } from "@/app/lib/epigraphy/csv";
 
 const EpigraphyMapView = dynamic(
@@ -75,6 +76,7 @@ function rowToResult(r: IndexRow): InscriptionResult {
 }
 
 export default function EpigraphyPage() {
+  const editorUrl = useEditorUrl();
   const [allRows, setAllRows] = useState<IndexRow[]>([]);
   const [vocab, setVocab] = useState<FacetVocab | null>(null);
   const [indexLoading, setIndexLoading] = useState(true);
@@ -440,6 +442,15 @@ export default function EpigraphyPage() {
                 : ""}
           </p>
         </main>
+        <footer className="px-6 py-4 text-right text-xs text-muted-foreground">
+          {editorUrl ? (
+            "Signed in as an editor"
+          ) : (
+            <a href={EDITOR_SIGN_IN_URL} className="hover:underline">
+              Editor sign-in
+            </a>
+          )}
+        </footer>
       </div>
     );
   }
