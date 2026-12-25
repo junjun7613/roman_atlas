@@ -1,3 +1,4 @@
+import { assessmentText } from "@/app/components/epigraphy/AssessmentBadge";
 import type { InscriptionResult } from "./types";
 
 const COLUMNS: Array<{ key: keyof InscriptionResult | "dating"; label: string }> = [
@@ -6,11 +7,12 @@ const COLUMNS: Array<{ key: keyof InscriptionResult | "dating"; label: string }>
   { key: "provinceLabel", label: "属州" },
   { key: "dating", label: "年代" },
   { key: "publication", label: "Literature" },
-  { key: "persons", label: "人物" },
-  { key: "careers", label: "経歴" },
-  { key: "benefactions", label: "恵与" },
-  { key: "relationships", label: "関係性" },
-  { key: "communities", label: "コミュニティ" },
+  { key: "persons", label: "人物（AI抽出）" },
+  { key: "careers", label: "経歴（AI抽出）" },
+  { key: "benefactions", label: "恵与（AI抽出）" },
+  { key: "relationships", label: "関係性（AI抽出）" },
+  { key: "communities", label: "コミュニティ（AI抽出）" },
+  { key: "assessment", label: "AI抽出の評価状態" },
   { key: "text", label: "碑文テキスト" },
   { key: "inscriptionUri", label: "Inscription URI" },
 ];
@@ -33,6 +35,7 @@ export function rowsToCsv(rows: InscriptionResult[]): string {
         if (!r.datingFrom && !r.datingTo) return "";
         return escapeCsvCell(`${r.datingFrom ?? "?"}–${r.datingTo ?? "?"}`);
       }
+      if (c.key === "assessment") return escapeCsvCell(assessmentText(r.assessment));
       return escapeCsvCell(r[c.key] as string | undefined);
     }).join(","),
   );

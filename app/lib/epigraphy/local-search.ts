@@ -1,3 +1,4 @@
+import type { AssessmentStatus } from "@/app/utils/sparql";
 import type { SearchFilters } from "./queries";
 
 export type ActorPosition = {
@@ -43,6 +44,14 @@ export type BenefactionCost = {
   cost: number;
 };
 
+// Row fields listing AI-extracted items, one label per item.
+export type ExtractedField =
+  | "persons"
+  | "careers"
+  | "benefactions"
+  | "relationships"
+  | "communities";
+
 export type IndexRow = {
   id: string;
   place?: string;
@@ -74,6 +83,12 @@ export type IndexRow = {
   benefactions: string[];
   relationships: string[];
   communities: string[];
+  // How far the AI extraction has been checked, for the inscription and for
+  // single items (by index in the field's label array). Absent = unassessed.
+  assessment?: AssessmentStatus;
+  itemAssessments?: Partial<
+    Record<ExtractedField, Record<number, AssessmentStatus>>
+  >;
   // External-database deep-links (EDCS, SIRAR, …) baked into the index from the
   // SPARQL endpoint. Absent on rows with no links and on older indexes.
   externalLinks?: ExternalLinkRow[];

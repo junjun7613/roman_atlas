@@ -1,3 +1,5 @@
+import type { AssessmentStatus } from "@/app/utils/sparql";
+
 export type InscriptionResult = {
   edcsId: string;
   inscriptionUri: string;
@@ -17,4 +19,6 @@ export type InscriptionResult = {
   benefactions?: string;
   relationships?: string;
   communities?: string;
+  // Check status of the AI-extracted fields; absent = unassessed.
+  assessment?: AssessmentStatus;
 };

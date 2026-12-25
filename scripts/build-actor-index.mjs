@@ -164,13 +164,36 @@ const objectTypesOf = (o) => [
     .filter((t) => !UNDETERMINED.has(t)),
 ];
 
+// uri -> { status, outcome, stale } for everything that has been assessed, i.e.
+// not "unassessed". See "Assessment status" in app/utils/sparql.ts.
+async function assessments() {
+  const bindings = await select(`
+    PREFIX hmkia: <urn:himiko:ontology:interpretation:>
+    SELECT ?s ?status ?outcome ?stale WHERE {
+      GRAPH <http://epigraphic-careers.org/graph/assessment-status> {
+        ?s hmkia:assessmentStatus ?status .
+        OPTIONAL { ?s hmkia:judgeOutcome ?outcome }
+        OPTIONAL { ?s hmkia:staleAssessmentStatus ?stale }
+        FILTER(?status != hmkia:status_unassessed || BOUND(?stale))
+      }
+    }`);
+  const name = (b) => b && localName(b.value).replace(/^(status|outcome)_/, "");
+  console.log(`${bindings.length} assessed resources`);
+  return new Map(
+    bindings.map((b) => [
+      b.s.value,
+      compact({ status: name(b.status), outcome: name(b.outcome), stale: name(b.stale) }),
+    ]),
+  );
+}
+
 // Drop empty values so the index stays small.
 const compact = (o) =>
   Object.fromEntries(
     Object.entries(o).filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && v.length === 0)),
   );
 
-function interpretation(persons, careers, benefactions, objects, relationships, communities) {
+function interpretation(persons, careers, benefactions, objects, relationships, communities, assessed) {
   const nameOf = new Map();
   for (const p of persons) nameOf.set(p.uri, p.surfaceForm?.[0] || p.personName?.[0] || "?");
   for (const c of communities) nameOf.set(c.uri, c.normalizedForm?.[0] || c.surfaceForm?.[0] || "?");
@@ -209,6 +232,7 @@ function interpretation(persons, careers, benefactions, objects, relationships, 
       (num(a.order?.[0]) ?? 0) - (num(b.order?.[0]) ?? 0),
   );
   const careerLines = [];
+  const careerUris = [];
   for (const c of orderedCareers) {
     const label = c.positionNormalized?.[0] || c.positionText?.[0] || c.positionAbstract?.[0];
     for (const s of c.subject ?? []) {
@@ -219,7 +243,10 @@ function interpretation(persons, careers, benefactions, objects, relationships, 
           canonical: c.positionCanonical && localName(c.positionCanonical[0]),
         }),
       );
-      if (label) careerLines.push(`${nameOf.get(s) ?? "?"}: ${label}`);
+      if (label) {
+        careerLines.push(`${nameOf.get(s) ?? "?"}: ${label}`);
+        careerUris.push(c.uri);
+      }
     }
   }
 
@@ -256,7 +283,23 @@ function interpretation(persons, careers, benefactions, objects, relationships, 
   const all = [...actors.values()];
   const positions = all.flatMap((a) => a.positions);
   const gifts = all.flatMap((a) => a.benefactions);
+
+  // Assessments by position in the row's label arrays.
+  const byIndex = (uris) =>
+    Object.fromEntries(
+      uris.map((uri, i) => [i, assessed.get(uri)]).filter(([, a]) => a),
+    );
+  const itemAssessments = Object.fromEntries(
+    Object.entries({
+      persons: byIndex(persons.map((p) => p.uri)),
+      careers: byIndex(careerUris),
+      benefactions: byIndex(benefactions.map((b) => b.uri)),
+      relationships: byIndex(relationships.map((r) => r.uri)),
+      communities: byIndex(communities.map((c) => c.uri)),
+    }).filter(([, m]) => Object.keys(m).length > 0),
+  );
   return {
+    itemAssessments: Object.keys(itemAssessments).length > 0 ? itemAssessments : undefined,
     socialStatuses: uniqSorted(all.map((a) => a.status)),
     positionCanonicals: uniqSorted(positions.map((p) => p.canonical)),
     positionAbstracts: uniqSorted(positions.map((p) => p.abstract)),
@@ -324,9 +367,10 @@ async function main() {
     }),
   );
 
-  const [latest, revisions] = await Promise.all([
+  const [latest, revisions, assessed] = await Promise.all([
     latestRuns(),
     select(`SELECT ?g ?old WHERE { GRAPH ?g { ?new prov:wasRevisionOf ?old } }`),
+    assessments(),
   ]);
   const revised = new Set(revisions.map((b) => `${b.g.value} ${b.old.value}`));
   const load = (type, properties) => resources(type, properties, latest, revised);
@@ -375,8 +419,9 @@ async function main() {
       return {
         ...kept,
         ...interpretation(
-          of(persons), of(careers), of(benefactions), objects, of(relationships), of(communities),
+          of(persons), of(careers), of(benefactions), objects, of(relationships), of(communities), assessed,
         ),
+        assessment: assessed.get(`http://epigraphic-careers.org/inscription/${row.id}`),
       };
     });
     rows.push(...data.inscriptions);

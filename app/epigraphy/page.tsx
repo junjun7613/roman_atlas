@@ -70,6 +70,7 @@ function rowToResult(r: IndexRow): InscriptionResult {
     benefactions: r.benefactions.join(" | ") || undefined,
     relationships: r.relationships.join(" | ") || undefined,
     communities: r.communities.join(" | ") || undefined,
+    assessment: r.assessment,
   };
 }
 

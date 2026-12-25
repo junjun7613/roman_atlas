@@ -152,6 +152,29 @@ function ActDetails({ act }: { act: AssessmentAct }) {
   );
 }
 
+// All pills of one status, inline.
+export function AssessmentPills({ status }: { status: AssessmentStatus }) {
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1 align-middle">
+      <StatusPill status={status.status} />
+      {status.outcome && <OutcomePill outcome={status.outcome} />}
+      {status.stale && <StalePill stale={status.stale} />}
+    </span>
+  );
+}
+
+// The same as plain text, for exports. No status means unassessed.
+export function assessmentText(status?: AssessmentStatus): string {
+  const s = status ?? { status: "unassessed" };
+  return [
+    statusLabel(s.status),
+    s.outcome && `判定: ${outcomeLabel(s.outcome)}`,
+    s.stale && `失効: ${statusLabel(s.stale)}`,
+  ]
+    .filter(Boolean)
+    .join(" / ");
+}
+
 // Header badge for the inscription: status, judge outcome and a stale marker,
 // with the assessment act(s) in a hover/focus popover.
 export function InscriptionAssessmentBadge({
@@ -200,9 +223,7 @@ export function EntityAssessmentBadge({ status }: { status?: AssessmentStatus })
   return (
     <div className="mt-2 shrink-0 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
       評価:
-      <StatusPill status={status.status} />
-      {status.outcome && <OutcomePill outcome={status.outcome} />}
-      {status.stale && <StalePill stale={status.stale} />}
+      <AssessmentPills status={status} />
     </div>
   );
 }

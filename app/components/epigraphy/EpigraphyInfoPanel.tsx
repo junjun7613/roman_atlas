@@ -5,10 +5,12 @@ import dynamic from "next/dynamic";
 import type { IndexRow } from "@/app/lib/epigraphy/local-search";
 import { computeStats } from "@/app/lib/epigraphy/local-stats";
 import EpigraphyStatsView from "./EpigraphyStatsView";
+import { AssessmentPills } from "./AssessmentBadge";
 import EpigraphyRagPanel from "./EpigraphyRagPanel";
 import {
   queryInscriptionNetwork,
   queryLiteratureReferences,
+  type AssessmentStatus,
   type InscriptionNetworkData,
   type LiteratureReference,
   type LiteratureExcerpt,
@@ -322,6 +324,7 @@ export default function EpigraphyInfoPanel({
                   </a>
                 </div>
 
+                <h3 className="text-sm font-semibold">Source data (EDCS)</h3>
                 <dl className="text-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
                   <dt className="text-muted-foreground">Findspot</dt>
                   <dd>{selectedRow.place ?? "—"}</dd>
@@ -398,6 +401,19 @@ export default function EpigraphyInfoPanel({
                   </div>
                 )}
 
+                <div className="border-t border-border pt-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-semibold">Extracted by AI</h3>
+                    <AssessmentPills
+                      status={selectedRow.assessment ?? { status: "unassessed" }}
+                    />
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Interpreted from the inscription text by AI and may contain
+                    errors. Check against the text before citing.
+                  </p>
+                </div>
+
                 <div className="grid grid-cols-4 gap-2 text-center text-xs">
                   <Stat label="Persons" n={selectedRow.persons.length} />
                   <Stat label="Career" n={selectedRow.careers.length} />
@@ -405,11 +421,11 @@ export default function EpigraphyInfoPanel({
                   <Stat label="Relations" n={selectedRow.relationships.length} />
                 </div>
 
-                <ListBlock title="Persons" items={selectedRow.persons} />
-                <ListBlock title="Career" items={selectedRow.careers} />
-                <ListBlock title="Benefactions" items={selectedRow.benefactions} />
-                <ListBlock title="Relationships" items={selectedRow.relationships} />
-                <ListBlock title="Communities" items={selectedRow.communities} />
+                <ListBlock title="Persons" items={selectedRow.persons} assessments={selectedRow.itemAssessments?.persons} />
+                <ListBlock title="Career" items={selectedRow.careers} assessments={selectedRow.itemAssessments?.careers} />
+                <ListBlock title="Benefactions" items={selectedRow.benefactions} assessments={selectedRow.itemAssessments?.benefactions} />
+                <ListBlock title="Relationships" items={selectedRow.relationships} assessments={selectedRow.itemAssessments?.relationships} />
+                <ListBlock title="Communities" items={selectedRow.communities} assessments={selectedRow.itemAssessments?.communities} />
                 {/* Deities are an element of the inscription independent of the
                     person list (deity names are not folded into person names). */}
                 <ListBlock title="Deities" items={selectedRow.divinityTypes ?? []} />
@@ -724,17 +740,28 @@ function ReferenceBlock({ reference }: { reference: LiteratureReference }) {
   );
 }
 
-function ListBlock({ title, items }: { title: string; items: string[] }) {
+function ListBlock({
+  title,
+  items,
+  assessments,
+}: {
+  title: string;
+  items: string[];
+  // By index in `items`; items without an entry are unassessed.
+  assessments?: Record<number, AssessmentStatus>;
+}) {
   if (!items || items.length === 0) return null;
   return (
-    <details className="text-sm">
+    // Start open when there are badges to see.
+    <details className="text-sm" open={!!assessments}>
       <summary className="cursor-pointer font-medium">
         {title} <span className="text-xs text-muted-foreground">({items.length})</span>
       </summary>
       <ul className="list-disc pl-5 mt-1 space-y-0.5 text-xs">
         {items.map((it, i) => (
           <li key={i} className="break-words">
-            {it}
+            {it}{" "}
+            {assessments?.[i] && <AssessmentPills status={assessments[i]} />}
           </li>
         ))}
       </ul>

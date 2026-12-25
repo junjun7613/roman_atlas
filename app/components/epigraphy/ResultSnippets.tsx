@@ -1,5 +1,6 @@
 "use client";
 
+import { AssessmentPills } from "./AssessmentBadge";
 import type { ActorMatch } from "@/app/lib/epigraphy/local-search";
 import type { InscriptionResult } from "@/app/lib/epigraphy/types";
 
@@ -75,6 +76,11 @@ export default function ResultSnippets({
                   .join(" — ")}
               </span>
             </button>
+            {r.assessment && (
+              <div className="mt-1">
+                <AssessmentPills status={r.assessment} />
+              </div>
+            )}
             <p className="mt-1 line-clamp-3 break-words text-sm leading-relaxed">
               {dating && (
                 <span className="text-muted-foreground">{dating} — </span>
@@ -95,7 +101,7 @@ export default function ResultSnippets({
             ))}
             {matched.length === 0 && persons.length > 0 && (
               <p className="mt-1 truncate text-xs text-muted-foreground">
-                Persons: {persons.slice(0, MAX_PERSONS).join(" · ")}
+                Persons (AI-extracted): {persons.slice(0, MAX_PERSONS).join(" · ")}
                 {persons.length > MAX_PERSONS &&
                   ` +${persons.length - MAX_PERSONS}`}
               </p>

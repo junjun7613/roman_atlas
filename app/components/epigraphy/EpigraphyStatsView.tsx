@@ -184,7 +184,9 @@ export default function EpigraphyStatsView({ stats }: { stats: EpigraphyStats })
   return (
     <div className="flex flex-col gap-3">
       <p className="text-[11px] text-muted-foreground">
-        Statistics based on the current {stats.totalInscriptions} inscriptions
+        Statistics based on the current {stats.totalInscriptions} inscriptions.
+        Ages, names, benefactions and divinities were extracted from the texts
+        by AI and are mostly unverified.
       </p>
 
       {/* Tab bar */}

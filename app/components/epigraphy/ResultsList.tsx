@@ -26,6 +26,17 @@ function Cell({ value }: { value?: string }) {
   );
 }
 
+function AiTag() {
+  return (
+    <span
+      title="Extracted from the inscription text by AI"
+      className="rounded border border-border px-1 text-[10px] font-normal text-muted-foreground"
+    >
+      AI
+    </span>
+  );
+}
+
 export default function ResultsList({
   results,
   selectedEdcsId,
@@ -61,19 +72,19 @@ export default function ResultsList({
               Literature
             </th>
             <th className="border border-border px-2 py-1 text-left font-semibold min-w-[180px]">
-              Persons
+              Persons <AiTag />
             </th>
             <th className="border border-border px-2 py-1 text-left font-semibold min-w-[180px]">
-              Career
+              Career <AiTag />
             </th>
             <th className="border border-border px-2 py-1 text-left font-semibold min-w-[200px]">
-              Benefaction (type / object)
+              Benefaction (type / object) <AiTag />
             </th>
             <th className="border border-border px-2 py-1 text-left font-semibold min-w-[180px]">
-              Relationships
+              Relationships <AiTag />
             </th>
             <th className="border border-border px-2 py-1 text-left font-semibold min-w-[140px]">
-              Community
+              Community <AiTag />
             </th>
             <th className="border border-border px-2 py-1 text-left font-semibold min-w-[240px]">
               Inscription text
