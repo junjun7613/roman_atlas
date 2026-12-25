@@ -101,11 +101,16 @@ async function latestRuns() {
       SELECT DISTINCT ?run ?act ?time WHERE {
         VALUES ?run { ${values} }
         GRAPH ?m { { ?run prov:wasGeneratedBy ?act } UNION { ?run prov:wasInfluencedBy ?act } }
-        GRAPH ?a { ?act prov:generatedAtTime ?time }
+        GRAPH ?a { ?act prov:startedAtTime ?time }
       }`)) {
       if (!acts.has(b.run.value)) acts.set(b.run.value, new Map());
       acts.get(b.run.value).set(b.act.value, Date.parse(b.time.value));
     }
+  }
+  // Without times every choice below would silently fall back to the extract
+  // date (this happened when the predicate was renamed on 2026-12-07).
+  if (multi.length > 0 && acts.size === 0) {
+    throw new Error("no act times found; has the provenance schema changed?");
   }
 
   const latest = new Map();

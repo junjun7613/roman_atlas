@@ -810,7 +810,6 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
   // himiko schema (epig: = http://epigraphic-careers.org/ontology#,
   //                p:   = urn:himiko:ontology:physical:,
   //                intr: = urn:himiko:ontology:intrinsic:):
-  //   Inscription     <.../inscription/EDCS-ID>  p:mentions ?statement
   //   PersonReference <.../entityref/EDCS-ID/person/N> ; epig:personName /
   //                   intr:surfaceForm / epig:socialStatus (all direct literals)
   //   CareerStatement       epig:subject ?person ; epig:position*/order
@@ -818,23 +817,23 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
   //   RelationshipStatement epig:source/epig:target ?person ; epig:relationshipType/Property
   //   CommunityReference    intr:surfaceForm ; epig:communityType
   //
-  // IMPORTANT graph layout: himiko has union-default-graph DISABLED and splits
-  // triples across named graphs by source — the `p:mentions` edge lives in the
-  // `edcs`-source graph while statement bodies and PersonReferences live in the
-  // `claude`-source graph. So EVERY triple pattern must sit in its OWN
-  // `GRAPH ?gN {}`; wrapping the whole thing in one graph returns nothing.
+  // IMPORTANT graph layout: himiko has union-default-graph DISABLED, so every
+  // pattern needs a GRAPH. Each extraction run of an inscription has its own
+  // graph (graph/EDCS-ID/claude/{date}) holding all its PersonReferences and
+  // statements, so once ?latest is known we read them from it by type. We don't
+  // follow p:mentions: since 2026-12-07 it starts from the inscription's text
+  // version, and texts without a version have none.
   //
   // LATEST RUN: ~4,800 inscriptions sit in more than one place file (place-name
   // searches overlap, e.g. "Sid" also catches every "Sidi …" site), and each
   // file's run left its own `claude/{extract-date}` graph. All runs are kept on
   // purpose so their history stays traceable (inscription_llm
-  // docs/WORK_LOG_2026-10-06.md §6). They share the single `edcs` graph, so its
-  // `p:mentions` point into every run, and the same statement URI can carry
+  // docs/WORK_LOG_2026-10-06.md §6). The same statement URI can carry
   // different values in different runs — so every body pattern is pinned to
   // ONE run, ?latest.
   //
   // ?latest is the run with the most recent interpretation act of its own: the
-  // newest prov:generatedAtTime among the acts that generated it
+  // newest prov:startedAtTime among the acts that generated it
   // (prov:wasGeneratedBy = extract) or later touched it (prov:wasInfluencedBy =
   // enrich / reextract …). Acts shared with another run of the same inscription
   // are ignored — those are corpus-wide passes (schema_fix, classify_*) that
@@ -844,6 +843,8 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
   // order, not interpretation quality (~53% of multi-run inscriptions land on
   // the run whose place file matches the EDCS findspot). Duplicates inside ONE
   // place file share one graph and can't be separated here.
+  // The times are OPTIONAL: they only rank runs, so if they are missing we
+  // still show a run (latest extract date) instead of an empty network.
   //
   // VERSIONING: within a run, statements are versioned by URI suffix
   // (.../relationship/0_v0, 0_v1, ...) and a newer version points at the one it
@@ -851,11 +852,8 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
   // revised in the latest graph. The check must stay scoped to ?latest: a run
   // without re-extraction holds only _v0, which an OLDER run may have revised.
   //
-  // PERF: the inscription URI is written inline into each `p:mentions` pattern
-  // and ?inscription is BIND-ed only at the END. A leading
-  // `BIND(<uri> AS ?inscription)` is not pushed into the UNION branches by ARQ
-  // when the PersonReference branch is present, so every branch scanned all
-  // graphs (~22s vs ~0.6s — measured 2026-10-18).
+  // PERF: ?inscription is BIND-ed only at the END. A leading BIND isn't pushed
+  // into the UNION branches by ARQ (~22s vs ~0.6s — measured 2026-10-18).
   const inscriptionUri = `http://epigraphic-careers.org/inscription/${edcsId}`
 
   const query = `
@@ -896,19 +894,23 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
             SELECT ?latest (MAX(?actTime) AS ?lastTime) WHERE {
                 GRAPH ?lm {
                     ?latest epig:interpretsInscription <${inscriptionUri}> .
-                    { ?latest prov:wasGeneratedBy ?act } UNION { ?latest prov:wasInfluencedBy ?act }
                 }
                 FILTER(CONTAINS(STR(?latest), "/claude/"))
-                GRAPH ?la { ?act prov:generatedAtTime ?actTime . }
-                # Ignore acts shared with another run (corpus-wide passes such
-                # as schema_fix / classify_*): they carry the same time for
-                # every run and can't tell runs apart.
-                FILTER NOT EXISTS {
-                    GRAPH ?lo {
-                        ?otherRun epig:interpretsInscription <${inscriptionUri}> .
-                        { ?otherRun prov:wasGeneratedBy ?act } UNION { ?otherRun prov:wasInfluencedBy ?act }
+                OPTIONAL {
+                    GRAPH ?lr {
+                        { ?latest prov:wasGeneratedBy ?act } UNION { ?latest prov:wasInfluencedBy ?act }
                     }
-                    FILTER(?otherRun != ?latest && CONTAINS(STR(?otherRun), "/claude/"))
+                    GRAPH ?la { ?act prov:startedAtTime ?actTime . }
+                    # Ignore acts shared with another run (corpus-wide passes such
+                    # as schema_fix / classify_*): they carry the same time for
+                    # every run and can't tell runs apart.
+                    FILTER NOT EXISTS {
+                        GRAPH ?lo {
+                            ?otherRun epig:interpretsInscription <${inscriptionUri}> .
+                            { ?otherRun prov:wasGeneratedBy ?act } UNION { ?otherRun prov:wasInfluencedBy ?act }
+                        }
+                        FILTER(?otherRun != ?latest && CONTAINS(STR(?otherRun), "/claude/"))
+                    }
                 }
             }
             GROUP BY ?latest
@@ -929,7 +931,6 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
             }
         }
         UNION {
-            GRAPH ?mg { <${inscriptionUri}> p:mentions ?career_position . }
             # Skip versions revised within the latest graph (see VERSIONING above).
             FILTER NOT EXISTS { GRAPH ?latest { ?newer prov:wasRevisionOf ?career_position } }
             GRAPH ?latest {
@@ -944,7 +945,6 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
             }
         }
         UNION {
-            GRAPH ?mg { <${inscriptionUri}> p:mentions ?benefaction . }
             # Skip versions revised within the latest graph (see VERSIONING above).
             FILTER NOT EXISTS { GRAPH ?latest { ?newer prov:wasRevisionOf ?benefaction } }
             GRAPH ?latest {
@@ -956,14 +956,12 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
             }
         }
         UNION {
-            GRAPH ?mg { <${inscriptionUri}> p:mentions ?community . }
             GRAPH ?latest {
                 ?community a epig:CommunityReference .
                 OPTIONAL { ?community intr:surfaceForm ?community_label . }
             }
         }
         UNION {
-            GRAPH ?mg { <${inscriptionUri}> p:mentions ?relationship . }
             # Skip versions revised within the latest graph (see VERSIONING above).
             FILTER NOT EXISTS { GRAPH ?latest { ?newer prov:wasRevisionOf ?relationship } }
             GRAPH ?latest {
@@ -1060,7 +1058,7 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
 // the other runs / earlier versions said:
 //   - other runs: the same URI in another `claude/{date}` graph
 //   - versions:   .../0_v0 → 0_v1 → … (prov:wasRevisionOf), each stamped with
-//                 the act that produced it (hmkia:generatedBy)
+//                 the act that produced it (prov:wasGeneratedBy)
 // PersonReference / CommunityReference have no _vN versions — only the per-run
 // values. (In-run enrich overwrites of person attributes aren't kept in RDF.)
 // ---------------------------------------------------------------------------
@@ -1095,7 +1093,8 @@ export interface EntityVersion {
 // nothing in a per-version comparison.
 const HISTORY_SKIP_PREDICATES = new Set([
   'http://www.w3.org/1999/02/22-rdf-syntax-ns#type',
-  'urn:himiko:ontology:interpretation:generatedBy',
+  'http://www.w3.org/ns/prov#wasGeneratedBy',
+  'http://www.w3.org/ns/prov#wasInfluencedBy',
   'http://www.w3.org/ns/prov#wasRevisionOf',
   'urn:himiko:ontology:intrinsic:references',
 ])
@@ -1119,7 +1118,6 @@ export async function queryEntityHistory(edcsId: string, uri: string): Promise<E
   const query = `
     PREFIX epig: <http://epigraphic-careers.org/ontology#>
     PREFIX prov: <http://www.w3.org/ns/prov#>
-    PREFIX hmkia: <urn:himiko:ontology:interpretation:>
 
     SELECT ?g ?runTime ?s ?p ?o ?oLabel ?actType ?actTime ?revOf WHERE {
       GRAPH ?lm {
@@ -1127,16 +1125,16 @@ export async function queryEntityHistory(edcsId: string, uri: string): Promise<E
            prov:wasGeneratedBy ?runAct .
       }
       FILTER(CONTAINS(STR(?g), "/claude/"))
-      OPTIONAL { GRAPH ?lt { ?runAct prov:generatedAtTime ?runTime . } }
+      OPTIONAL { GRAPH ?lt { ?runAct prov:startedAtTime ?runTime . } }
       VALUES ?s { ${candidates} }
       GRAPH ?g {
         ?s ?p ?o .
         OPTIONAL { ?o epig:personName ?oLabel . }
       }
       OPTIONAL {
-        GRAPH ?g { ?s hmkia:generatedBy ?act . }
-        OPTIONAL { GRAPH ?at { ?act hmkia:hasType ?actType . } }
-        OPTIONAL { GRAPH ?am { ?act prov:generatedAtTime ?actTime . } }
+        GRAPH ?g { ?s prov:wasGeneratedBy ?act . }
+        OPTIONAL { GRAPH ?at { ?act epig:activityType ?actType . } }
+        OPTIONAL { GRAPH ?am { ?act prov:startedAtTime ?actTime . } }
       }
       OPTIONAL { GRAPH ?g { ?s prov:wasRevisionOf ?revOf . } }
     }
@@ -1244,8 +1242,9 @@ export async function queryEntityHistory(edcsId: string, uri: string): Promise<E
 //        highest status that lapsed because the value changed afterwards
 //        (only when above the current status).
 //   hmkia:AssessmentAct (one per judge run / human review):
-//        assesses <inscription> ; hasType "llm_judge" ; hasCriterion ;
-//        hasDate ; associatedWith <agent> (×N judges) ; assessmentCurrent ;
+//        assesses <inscription> ; assessmentCurrent ;
+//        epig:activityType "llm_judge" ; hico:hasInterpretationCriterion ;
+//        prov:startedAtTime ; prov:wasAssociatedWith <agent> (×N judges) ;
 //        judgeOutcome (most severe class in the act) ;
 //        assessmentOutcome (optional review-queue tier: agree_all / agree_2 …)
 // Labels and definitions live in hmk_ontology himiko_interpretation.ttl and
@@ -1345,14 +1344,14 @@ export async function queryAssessment(edcsId: string): Promise<InscriptionAssess
           acts.set(b.act.value, a)
         }
         const o = b.o.value as string
-        switch (b.p.value.replace(HMKIA, '')) {
-          case 'hasType': a.type = o; break
+        switch (b.p.value.split(/[#/:]/).pop()) {
+          case 'activityType': a.type = o; break
           case 'assessmentOutcome': a.tier = o; break
           case 'judgeOutcome': a.judgeOutcome = outcomeName(o); break
           case 'assessmentCurrent': a.current = o === 'true'; break
-          case 'hasDate': a.date = o; break
-          case 'hasCriterion': a.criterion = o; break
-          case 'associatedWith': a.agents.push(o.split('/').pop() || o); break
+          case 'startedAtTime': a.date = o; break
+          case 'hasInterpretationCriterion': a.criterion = o.split('/').pop() || o; break
+          case 'wasAssociatedWith': a.agents.push(o.split('/').pop() || o); break
         }
       }
     }
@@ -1371,14 +1370,15 @@ export async function queryAssessment(edcsId: string): Promise<InscriptionAssess
 // ATAG annotated text
 //
 // The ATAG endpoint stores each inscription as a p:Text (p: =
-// urn:himiko:ontology:physical:) with:
-//   - p:textContent            the raw string
-//   - p:firstChar → p:next*    a linked list of per-character nodes, each with
-//                              a p:offset and its own URI
-//   - p:hasAnnotation          spans over the text (line numbers, expansions,
-//                              abbreviations, supplied/gap markup); the kind and
-//                              line number sit under the tei: namespace
-//                              (tei:kind / tei:n), start/end stay on p:
+// urn:himiko:ontology:physical:), in the Web Annotation (oa:) shape:
+//   - ?version p:isReadingOf <text> ; p:textContent   the raw string. The
+//                              current version is the one no other version
+//                              prov:wasRevisionOf-s.
+//   - <text> p:hasAnnotation   spans over the text (line numbers, expansions,
+//                              abbreviations, supplied/gap markup), with
+//                              tei:kind / tei:n
+//   - ?annot oa:hasTarget [ oa:hasSource ?version ;
+//                           oa:hasSelector [ oa:start ; oa:end ] ]
 // This mirrors the data the standalone viewer_epigraph.html consumes, so we can
 // render the same annotated-text view inside the network dialog. Text URIs are
 // urn:himiko:resource:text:<EDCS-ID>.
@@ -1397,14 +1397,12 @@ export interface AtagAnnotation {
 export interface AtagText {
   edcsId: string
   content: string
-  // Per-character URIs, sorted by offset — index i corresponds to content[i].
-  charURIs: { uri: string; offset: number }[]
   annotations: AtagAnnotation[]
 }
 
 /**
- * Query the ATAG annotated text for an inscription by EDCS ID: the raw text,
- * the per-character URI list, and every annotation span. Returns null when the
+ * Query the ATAG annotated text for an inscription by EDCS ID: the raw text
+ * and every annotation span. Returns null when the
  * inscription has no p:Text record in the ATAG graph (many EDCS ids won't).
  *
  * Goes through the /api/sparql proxy with dataset="atag" so the plain-HTTP
@@ -1416,34 +1414,32 @@ export async function queryAtagText(edcsId: string): Promise<AtagText | null> {
   const PREFIX = `
     PREFIX p: <urn:himiko:ontology:physical:>
     PREFIX tei: <urn:himiko:ontology:physical:tei:>
-    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX oa: <http://www.w3.org/ns/oa#>
+    PREFIX prov: <http://www.w3.org/ns/prov#>
     PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
   `
 
+  const currentVersion = `
+      ?version p:isReadingOf <${textUri}> .
+      FILTER NOT EXISTS { ?newer prov:wasRevisionOf ?version }
+  `
+
   const contentQuery = PREFIX + `
-    SELECT ?content WHERE { <${textUri}> p:textContent ?content . }
+    SELECT ?content WHERE { ${currentVersion} ?version p:textContent ?content . }
   `
 
-  const charQuery = PREFIX + `
-    SELECT ?char ?offset WHERE {
-      <${textUri}> p:firstChar ?firstChar .
-      ?firstChar p:next* ?char .
-      ?char p:offset ?offset .
-    }
-    ORDER BY xsd:integer(?offset)
-  `
-
-  // The kind / line-number predicates moved under the tei: namespace
-  // (p:kind → tei:kind, p:n → tei:n). The old p:annotatedText (the covered
-  // substring) is gone from structural annotations — that text now lives only
-  // on the himiko_atag_linking annotations — so annotText is always null here.
+  // The covered substring is not needed: it can be cut from the content, so
+  // annotText is always null here.
   const annotQuery = PREFIX + `
     SELECT ?annot ?kind ?n ?start ?end WHERE {
+      ${currentVersion}
       <${textUri}> p:hasAnnotation ?annot .
-      ?annot a p:Annotation ;
-             tei:kind ?kind ;
-             p:start ?start ;
-             p:end ?end .
+      ?annot tei:kind ?kind ;
+             oa:hasTarget ?target .
+      ?target oa:hasSource ?version ;
+              oa:hasSelector ?position .
+      ?position oa:start ?start ;
+                oa:end ?end .
       OPTIONAL { ?annot tei:n ?n }
     }
     ORDER BY xsd:integer(?start)
@@ -1470,9 +1466,8 @@ export async function queryAtagText(edcsId: string): Promise<AtagText | null> {
   const timeoutId = setTimeout(() => controller.abort(), 30000)
 
   try {
-    const [contentRows, charRows, annotRows] = await Promise.all([
+    const [contentRows, annotRows] = await Promise.all([
       run(contentQuery, controller.signal),
-      run(charQuery, controller.signal),
       run(annotQuery, controller.signal),
     ])
 
@@ -1485,21 +1480,15 @@ export async function queryAtagText(edcsId: string): Promise<AtagText | null> {
 
     const content: string = contentRows[0].content?.value ?? ''
 
-    const charURIs = charRows.map((r: any) => ({
-      uri: r.char.value as string,
-      offset: parseInt(r.offset.value, 10),
-    }))
-
     const annotations: AtagAnnotation[] = annotRows.map((r: any) => ({
       kind: r.kind.value,
       n: r.n ? r.n.value : null,
       start: parseInt(r.start.value, 10),
       end: parseInt(r.end.value, 10),
-      // No longer carried by structural annotations in the updated ATAG data.
       annotText: null,
     }))
 
-    return { edcsId, content, charURIs, annotations }
+    return { edcsId, content, annotations }
   } catch (error) {
     clearTimeout(timeoutId)
     if (error instanceof Error && error.name === 'AbortError') {
@@ -1514,17 +1503,14 @@ export async function queryAtagText(edcsId: string): Promise<AtagText | null> {
 // ---------------------------------------------------------------------------
 // Text ↔ network-node linkings (himiko_atag_linking)
 //
-// A linking is a p:Annotation on the inscription's p:Text whose p:refersToEntity
-// points at a node in the network graph, with p:start / p:end marking the
-// character range it covers. The standalone viewer_epigraph.html uses these to
+// A linking is an oa:Annotation on the inscription's p:Text whose oa:hasBody is
+// a node in the network graph; its oa:hasTarget carries the character range. The standalone viewer_epigraph.html uses these to
 // highlight the text span when its node is clicked (and vice-versa). Here we
 // only READ them — no create / edit / delete.
 //
-// Linkings carry a provenance chain (hmkia:generatedBy an interpretation Act
-// in the interpretation graph); a linking is "deleted" when its Act has been
-// critiqued by a deletion Act. We filter those out so removed linkings don't
-// reappear. `matcher` ("manual" vs an automatic matcher id) is derived from the
-// Act's criterion / agent, mirroring the viewer.
+// A deleted linking is marked prov:wasInvalidatedBy in the interpretation graph.
+// A moved one keeps its earlier targets as separate resources that no linking
+// points at, so following hasTarget yields only the current range.
 // ---------------------------------------------------------------------------
 
 export interface AtagLinking {
@@ -1565,34 +1551,25 @@ const INTERPRETATION_GRAPH = 'urn:himiko:graph:interpretation'
 export async function queryAtagLinkings(edcsId: string): Promise<AtagLinking[]> {
   const textUri = `urn:himiko:resource:text:${edcsId}`
 
-  // One round-trip. The endpoint is in Tokyo while the Vercel function runs in
-  // iad1 (US East) — every extra request pays the cross-region RTT, so a second
-  // parallel query was making the pair time out (504). We combine the linkings
-  // with the deletion filter into a single query.
-  //
-  // Cost breakdown from measurement: the bare linkings (~0.5s) plus the
-  // `FILTER NOT EXISTS { GRAPH <interpretation> { ...deletion... } }` (~0.3s)
-  // stay well under a second. What we DELIBERATELY OMIT is the old `matcher`
-  // derivation (per-act hmkia:hasCriterion / associatedWith): those two
-  // GRAPH-crossing OPTIONALs alone cost ~2s and were what blew the budget.
-  // matcher is display-only (a "[manual]" tag) and irrelevant to this
-  // read-only highlight, so linkings now always report matcher = "".
+  // One round-trip: the endpoint is in Tokyo while the Vercel function runs in
+  // iad1 (US East). `matcher` would need the interpretation graph (~2s) and is
+  // display-only, so it is always "".
   const query = `
     PREFIX hmkp:  <urn:himiko:ontology:physical:>
-    PREFIX hmkia: <urn:himiko:ontology:interpretation:>
+    PREFIX oa: <http://www.w3.org/ns/oa#>
+    PREFIX prov: <http://www.w3.org/ns/prov#>
     SELECT ?linking ?node ?startOffset ?endOffset
            (SAMPLE(?rangeTextV) AS ?rangeText)
     WHERE {
       <${textUri}> hmkp:hasAnnotation ?linking .
-      ?linking hmkp:refersToEntity ?node ;
-               hmkp:start ?startOffset ;
-               hmkp:end ?endOffset ;
-               hmkia:generatedBy ?act .
-      OPTIONAL { ?linking hmkp:annotatedText ?rangeTextV . }
+      ?linking oa:hasBody ?node ;
+               oa:hasTarget ?target .
+      ?target oa:hasSelector ?position .
+      ?position oa:start ?startOffset ;
+                oa:end ?endOffset .
+      OPTIONAL { ?target oa:hasSelector/oa:exact ?rangeTextV . }
       FILTER NOT EXISTS {
-        GRAPH <${INTERPRETATION_GRAPH}> {
-          ?critique hmkia:critiques ?act ; hmkia:hasType "deletion" .
-        }
+        GRAPH <${INTERPRETATION_GRAPH}> { ?linking prov:wasInvalidatedBy ?deletion . }
       }
     }
     GROUP BY ?linking ?node ?startOffset ?endOffset
