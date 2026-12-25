@@ -76,6 +76,11 @@ function formatLocation(ex: LiteratureExcerpt): string {
 // than inline in this panel, for better visibility.
 const NetworkDialog = dynamic(() => import("./NetworkDialog"), { ssr: false });
 
+// ai_epigraphy_editor, for correcting the AI-extracted data. Set only in the
+// maintainers' .env.local. Hiding the link is no access control: the editor
+// itself must require a login before it is reachable from outside.
+const EDITOR_URL = process.env.NEXT_PUBLIC_EDITOR_URL;
+
 type Props = {
   // The current effective row set (search- and region-filtered). Drives the
   // statistics section.
@@ -322,6 +327,16 @@ export default function EpigraphyInfoPanel({
                   >
                     {selectedRow.id}
                   </a>
+                  {EDITOR_URL && (
+                    <a
+                      href={`${EDITOR_URL}?edcs=${encodeURIComponent(selectedRow.id)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-primary hover:underline"
+                    >
+                      Open in editor
+                    </a>
+                  )}
                 </div>
 
                 <h3 className="text-sm font-semibold">Source data (EDCS)</h3>
