@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
+import { resourceHref } from "@/app/lib/epigraphy/resource-links";
 
 // Datasets the /api/sparql proxy knows how to route to. Keep the keys in sync
 // with ENDPOINTS in app/api/sparql/route.ts.
@@ -363,16 +364,17 @@ export default function SparqlPage() {
                           {vars.map((v) => {
                             const cell = b[v];
                             const value = cell?.value ?? "";
-                            const isUri = cell?.type === "uri";
+                            const href =
+                              cell?.type === "uri" ? resourceHref(value) : null;
                             return (
                               <td
                                 key={v}
                                 className="max-w-md truncate border-b border-[var(--border)] px-3 py-1.5 align-top font-[family-name:var(--font-plex-mono)] text-xs"
                                 title={value}
                               >
-                                {isUri ? (
+                                {href ? (
                                   <a
-                                    href={value}
+                                    href={href}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-[var(--primary)] underline"
