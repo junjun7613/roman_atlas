@@ -56,7 +56,7 @@ async function fetchExternalLinks() {
     return new Map();
   }
   const query = `
-    PREFIX o: <http://epigraphic-careers.org/ontology#>
+    PREFIX o: <https://epigratlas.com/ontology#>
     SELECT ?insc ?db ?eid ?url WHERE {
       GRAPH ?g {
         ?insc o:externalLink ?l .

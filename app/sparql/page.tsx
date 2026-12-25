@@ -38,7 +38,7 @@ const DATASETS: { key: string; label: string; description: string }[] = [
 // A starter query per dataset so the page is usable without knowing the schema.
 const SAMPLE_QUERIES: Record<string, string> = {
   network: `# himiko_epigraphy — union-default-graph が無効なので GRAPH ?g で囲む
-PREFIX epig: <http://epigraphic-careers.org/ontology#>
+PREFIX epig: <https://epigratlas.com/ontology#>
 
 SELECT ?type (COUNT(*) AS ?count)
 WHERE { GRAPH ?g { ?s a ?type } }
@@ -70,7 +70,7 @@ LIMIT 50`,
 #   <urn:unified:atag>    注釈付きテキスト
 #   <urn:unified:linking> テキスト↔ノードのリンク
 # 例: 文献に多く引用されている碑文トップ20（himiko × ref を GRAPH で JOIN）
-PREFIX epig: <http://epigraphic-careers.org/ontology#>
+PREFIX epig: <https://epigratlas.com/ontology#>
 PREFIX ns:   <https://example.org/inscription-ref/ns#>
 PREFIX owl:  <http://www.w3.org/2002/07/owl#>
 
@@ -81,7 +81,7 @@ WHERE {
     ?mention ns:refersTo ?ri .
     BIND(REPLACE(STR(?edcs), "^.*p_edcs_id=", "") AS ?edcsId)
   }
-  BIND(IRI(CONCAT("http://epigraphic-careers.org/inscription/", ?edcsId)) AS ?insc)
+  BIND(IRI(CONCAT("https://epigratlas.com/inscription/", ?edcsId)) AS ?insc)
   GRAPH <urn:unified:himiko> { ?insc a epig:Inscription . }
 }
 GROUP BY ?edcsId

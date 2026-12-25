@@ -30,7 +30,7 @@ if (!ENDPOINT) {
   process.exit(1);
 }
 
-const EPIG = "http://epigraphic-careers.org/ontology#";
+const EPIG = "https://epigratlas.com/ontology#";
 const INTR = "urn:himiko:ontology:intrinsic:";
 const PREFIXES = `
   PREFIX epig: <${EPIG}>
@@ -175,7 +175,7 @@ async function assessments() {
   const bindings = await select(`
     PREFIX hmkia: <urn:himiko:ontology:interpretation:>
     SELECT ?s ?status ?outcome ?stale WHERE {
-      GRAPH <http://epigraphic-careers.org/graph/assessment-status> {
+      GRAPH <https://epigratlas.com/graph/assessment-status> {
         ?s hmkia:assessmentStatus ?status .
         OPTIONAL { ?s hmkia:judgeOutcome ?outcome }
         OPTIONAL { ?s hmkia:staleAssessmentStatus ?stale }
@@ -426,7 +426,7 @@ async function main() {
         ...interpretation(
           of(persons), of(careers), of(benefactions), objects, of(relationships), of(communities), assessed,
         ),
-        assessment: assessed.get(`http://epigraphic-careers.org/inscription/${row.id}`),
+        assessment: assessed.get(`https://epigratlas.com/inscription/${row.id}`),
       };
     });
     rows.push(...data.inscriptions);

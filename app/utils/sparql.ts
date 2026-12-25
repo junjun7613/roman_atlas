@@ -6,6 +6,7 @@ export interface PlaceInscriptionCount {
 // EDCS link building lives in the external-database registry; re-export so
 // existing SPARQL consumers keep importing it from here.
 import { buildEdcsUrl } from '@/app/lib/epigraphy/external-links'
+import { EPIG, RESOURCE_BASE } from '@/app/lib/epigraphy/namespace'
 export { buildEdcsUrl }
 
 export interface CustomPlace {
@@ -807,7 +808,7 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
   // proxy to avoid CORS / mixed-content issues, and to keep the endpoint URL off
   // the client.
   //
-  // himiko schema (epig: = http://epigraphic-careers.org/ontology#,
+  // himiko schema (epig: = EPIG in namespace.ts,
   //                p:   = urn:himiko:ontology:physical:,
   //                intr: = urn:himiko:ontology:intrinsic:):
   //   PersonReference <.../entityref/EDCS-ID/person/N> ; epig:personName /
@@ -854,10 +855,10 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
   //
   // PERF: ?inscription is BIND-ed only at the END. A leading BIND isn't pushed
   // into the UNION branches by ARQ (~22s vs ~0.6s — measured 2026-10-18).
-  const inscriptionUri = `http://epigraphic-careers.org/inscription/${edcsId}`
+  const inscriptionUri = `${RESOURCE_BASE}inscription/${edcsId}`
 
   const query = `
-    PREFIX epig: <http://epigraphic-careers.org/ontology#>
+    PREFIX epig: <${EPIG}>
     PREFIX p: <urn:himiko:ontology:physical:>
     PREFIX intr: <urn:himiko:ontology:intrinsic:>
     PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -923,7 +924,7 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
             # (.../entityref/EDCS-ID/person/N).
             GRAPH ?latest {
                 ?person a epig:PersonReference .
-                FILTER(STRSTARTS(STR(?person), "http://epigraphic-careers.org/entityref/${edcsId}/"))
+                FILTER(STRSTARTS(STR(?person), "${RESOURCE_BASE}entityref/${edcsId}/"))
                 OPTIONAL { ?person epig:personName ?person_name . }
                 OPTIONAL { ?person intr:surfaceForm ?person_label . }
                 OPTIONAL { ?person epig:normalizedName ?normalized_name . }
@@ -1116,12 +1117,12 @@ export async function queryEntityHistory(edcsId: string, uri: string): Promise<E
     .join(' ')
 
   const query = `
-    PREFIX epig: <http://epigraphic-careers.org/ontology#>
+    PREFIX epig: <${EPIG}>
     PREFIX prov: <http://www.w3.org/ns/prov#>
 
     SELECT ?g ?runTime ?s ?p ?o ?oLabel ?actType ?actTime ?revOf WHERE {
       GRAPH ?lm {
-        ?g epig:interpretsInscription <http://epigraphic-careers.org/inscription/${edcsId}> ;
+        ?g epig:interpretsInscription <${RESOURCE_BASE}inscription/${edcsId}> ;
            prov:wasGeneratedBy ?runAct .
       }
       FILTER(CONTAINS(STR(?g), "/claude/"))
@@ -1254,7 +1255,7 @@ export async function queryEntityHistory(edcsId: string, uri: string): Promise<E
 // not pick up EDCS-34600052's entities. ~0.3s.
 // ---------------------------------------------------------------------------
 
-const ASSESSMENT_GRAPH = 'http://epigraphic-careers.org/graph/assessment-status'
+const ASSESSMENT_GRAPH = `${RESOURCE_BASE}graph/assessment-status`
 const HMKIA = 'urn:himiko:ontology:interpretation:'
 
 export interface AssessmentStatus {
@@ -1288,7 +1289,7 @@ export interface InscriptionAssessment {
 
 export async function queryAssessment(edcsId: string): Promise<InscriptionAssessment> {
   const id = edcsId.replace(/[^A-Za-z0-9-]/g, '')
-  const insc = `http://epigraphic-careers.org/inscription/${id}`
+  const insc = `${RESOURCE_BASE}inscription/${id}`
   const query = `
     PREFIX hmkia: <${HMKIA}>
     SELECT ?s ?status ?stale ?judge ?act ?p ?o WHERE {
@@ -1298,8 +1299,8 @@ export async function queryAssessment(edcsId: string): Promise<InscriptionAssess
           OPTIONAL { ?s hmkia:staleAssessmentStatus ?stale }
           OPTIONAL { ?s hmkia:judgeOutcome ?judge }
           FILTER(?s = <${insc}>
-                 || STRSTARTS(STR(?s), "http://epigraphic-careers.org/entityref/${id}/")
-                 || STRSTARTS(STR(?s), "http://epigraphic-careers.org/mk/${id}/"))
+                 || STRSTARTS(STR(?s), "${RESOURCE_BASE}entityref/${id}/")
+                 || STRSTARTS(STR(?s), "${RESOURCE_BASE}mk/${id}/"))
         }
         UNION
         { ?act hmkia:assesses <${insc}> ; ?p ?o }
@@ -1681,7 +1682,7 @@ export async function queryLiteratureReferences(edcsId: string): Promise<Literat
       # 2026-11-14). A CONTAINS on the id would also match longer ids sharing
       # the prefix (EDCS-3460005 ⊂ EDCS-34600052).
       ?insc a ns:Inscription ;
-            owl:sameAs <http://epigraphic-careers.org/inscription/${edcsId}> .
+            owl:sameAs <${RESOURCE_BASE}inscription/${edcsId}> .
       ?mention ns:refersTo ?insc .
       OPTIONAL { ?mention ns:rawRef ?rawRef . }
       # Where the mention occurs — "body" (running text, has paragraph numbers)
@@ -1865,7 +1866,7 @@ export async function queryLiteratureReferencesBatch(
   // so results can be regrouped per requested id.
   const values = ids
     .map((id) => id.replace(/[^A-Za-z0-9-]/g, ''))
-    .map((id) => `("${id}" <http://epigraphic-careers.org/inscription/${id}>)`)
+    .map((id) => `("${id}" <${RESOURCE_BASE}inscription/${id}>)`)
     .join(' ')
   const query = `
     PREFIX ns: <https://example.org/inscription-ref/ns#>
