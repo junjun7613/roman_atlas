@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState, useCallback } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import SearchBox, {
@@ -15,6 +21,7 @@ import type { MapFocus } from "@/app/components/epigraphy/EpigraphyMapView";
 import type { SearchFilters } from "@/app/lib/epigraphy/queries";
 import type { InscriptionResult } from "@/app/lib/epigraphy/types";
 import {
+  explainMatch,
   facetCounts as computeFacetCounts,
   searchRows,
   type FacetVocab,
@@ -120,10 +127,12 @@ export default function EpigraphyPage() {
     };
   }, []);
 
+  // Counting takes a few hundred ms, so let the results render first.
+  const countedFilters = useDeferredValue(committedFilters);
   const liveFacetCounts = useMemo(() => {
     if (allRows.length === 0) return null;
-    return computeFacetCounts(allRows, committedFilters ?? {});
-  }, [allRows, committedFilters]);
+    return computeFacetCounts(allRows, countedFilters ?? {});
+  }, [allRows, countedFilters]);
 
   // Committed search result set.
   const matched = useMemo<IndexRow[]>(() => {
@@ -161,6 +170,17 @@ export default function EpigraphyPage() {
   const visibleResults = useMemo(
     () => effectiveResults.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
     [effectiveResults, page],
+  );
+
+  // For the rows on screen: which person meets the filters, and how.
+  const visibleMatches = useMemo(
+    () =>
+      new Map(
+        effectiveRows
+          .slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
+          .map((r) => [r.id, explainMatch(r, committedFilters ?? {})]),
+      ),
+    [effectiveRows, page, committedFilters],
   );
 
   // Map plots the time-filtered result set, so the user can draw a region
@@ -325,6 +345,7 @@ export default function EpigraphyPage() {
             selectedEdcsId={selected}
             onSelect={handleSelect}
             keyword={committedFilters?.keyword}
+            matches={visibleMatches}
           />
           <Pagination
             page={page}

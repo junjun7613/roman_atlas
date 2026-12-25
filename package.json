@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "data:index": "node scripts/build-search-index.mjs"
+    "data:index": "node scripts/build-search-index.mjs && npm run data:actors",
+    "data:actors": "node --env-file=.env.local scripts/build-actor-index.mjs"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

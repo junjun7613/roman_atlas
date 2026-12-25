@@ -1,11 +1,29 @@
 import type { SearchFilters } from "./queries";
 
-// One entry per person on the inscription, holding the set of normalized
-// nomen/cognomen keys derived from that person. Same-person filtering
-// (nomen AND cognomen on a single person) needs the pairing preserved.
-export type PersonTuple = {
-  nomen: string[];
-  cognomen: string[];
+export type ActorPosition = {
+  normalized?: string;
+  abstract?: string;
+  canonical?: string;
+};
+
+export type ActorBenefaction = {
+  type?: string;
+  objects?: string[];
+  text?: string;
+};
+
+// One person (or group) on the inscription with everything attributed to them,
+// so several conditions can be required of the same actor. Empty fields are
+// omitted from the index. Entries for persons come first, in the same order as
+// `IndexRow.persons`; groups follow and carry their own `name`.
+export type Actor = {
+  name?: string;
+  nomen?: string[];
+  cognomen?: string[];
+  status?: string;
+  positions?: ActorPosition[];
+  benefactions?: ActorBenefaction[];
+  relationships?: string[];
 };
 
 // A benefaction cost paired with its benefaction type, so the stats panel can
@@ -27,6 +45,7 @@ export type IndexRow = {
   lat?: number;
   lon?: number;
   socialStatuses: string[];
+  positionCanonicals: string[];
   positionAbstracts: string[];
   positionNormalizeds: string[];
   benefactionTypes: string[];
@@ -40,7 +59,7 @@ export type IndexRow = {
   divinityTypes?: string[];
   benefactionCosts?: BenefactionCost[];
   persons: string[];
-  personTuples: PersonTuple[];
+  actors: Actor[];
   careers: string[];
   benefactions: string[];
   relationships: string[];
@@ -75,6 +94,7 @@ export type FacetVocab = {
   province: string[];
   place: IndexPlace[];
   socialStatus: string[];
+  positionCanonical: string[];
   positionAbstract: string[];
   positionNormalized: string[];
   benefactionType: string[];
@@ -105,89 +125,198 @@ export type FacetsBundle = {
 // The TagMultiSelect option `value` is the label too, which keeps the
 // surface unchanged when we wire it up.
 
-function anyOverlap(a: string[], b: string[] | undefined): boolean {
-  if (!b || b.length === 0) return true;
-  const set = new Set(a.map((s) => s.toLowerCase()));
-  for (const v of b) if (set.has(v.toLowerCase())) return true;
-  return false;
+type Test<T> = (x: T) => boolean;
+
+// Case-insensitive membership test, or null when the filter is not set.
+function oneOf(wanted: string[] | undefined): Test<string> | null {
+  if (!wanted?.length) return null;
+  const set = new Set(wanted.map((w) => w.toLowerCase()));
+  return (v) => set.has(v.toLowerCase());
 }
 
-function anyContains(haystack: string[], needles: string[] | undefined): boolean {
-  if (!needles || needles.length === 0) return true;
-  const lowered = haystack.map((s) => s.toLowerCase());
-  for (const n of needles) {
-    const nl = n.toLowerCase();
-    if (lowered.some((h) => h.includes(nl))) return true;
-  }
-  return false;
+function containsOneOf(wanted: string[] | undefined): Test<string> | null {
+  if (!wanted?.length) return null;
+  const needles = wanted.map((w) => w.toLowerCase());
+  return (v) => {
+    const lower = v.toLowerCase();
+    return needles.some((n) => lower.includes(n));
+  };
 }
 
-export function matchesFilters(row: IndexRow, f: SearchFilters): boolean {
-  if (f.placeUris && f.placeUris.length > 0) {
-    if (!row.place || !f.placeUris.includes(row.place)) return false;
-  }
-  if (f.provinceUris && f.provinceUris.length > 0) {
-    if (!row.province || !f.provinceUris.includes(row.province)) return false;
-  }
-  if (f.datingFrom !== undefined) {
-    if (row.datingTo === undefined || row.datingTo < f.datingFrom) return false;
-  }
-  if (f.datingTo !== undefined) {
-    if (row.datingFrom === undefined || row.datingFrom > f.datingTo) return false;
-  }
-  if (f.keyword && f.keyword.trim()) {
-    const k = f.keyword.trim().toLowerCase();
-    const hay = [
-      row.id,
-      row.text ?? "",
-      row.place ?? "",
-      row.province ?? "",
-      row.publication ?? "",
-    ]
-      .join(" ")
-      .toLowerCase();
-    if (!hay.includes(k)) return false;
-  }
-  if (!anyOverlap(row.socialStatuses, f.socialStatuses)) return false;
-  if (!anyOverlap(row.positionAbstracts, f.positionAbstracts)) return false;
-  if (!anyOverlap(row.positionNormalizeds, f.positionNormalizeds)) return false;
-  if (!anyOverlap(row.benefactionTypes, f.benefactionTypes)) return false;
-  if (!anyContains(row.objectTypes, f.objectTypes)) return false;
-  if (!anyOverlap(row.relationshipTypes, f.relationshipTypes)) return false;
-  if (!anyOverlap(row.communityTypes, f.communityTypes)) return false;
-  if (!anyOverlap(row.divinityTypes ?? [], f.divinityTypes)) return false;
+const some = (values: (string | undefined)[] | undefined, test: Test<string>) =>
+  !!values?.some((v) => v !== undefined && test(v));
 
-  // Nomen/cognomen filters are AND across facets, OR within a facet, and
-  // require both clauses to be satisfied by the SAME person on the
-  // inscription (not different people contributing separately).
-  const wantNomen = f.nomen && f.nomen.length > 0;
-  const wantCognomen = f.cognomen && f.cognomen.length > 0;
-  if (wantNomen || wantCognomen) {
-    const nomenSet = wantNomen ? new Set(f.nomen) : null;
-    const cogSet = wantCognomen ? new Set(f.cognomen) : null;
-    const ok = row.personTuples.some((p) => {
-      const nomenOk =
-        !nomenSet || p.nomen.some((k) => nomenSet.has(k));
-      const cogOk = !cogSet || p.cognomen.some((k) => cogSet.has(k));
-      return nomenOk && cogOk;
-    });
-    if (!ok) return false;
-  }
-  return true;
+const all =
+  <T>(tests: (Test<T> | null)[]): Test<T> =>
+  (x) =>
+    tests.every((t) => !t || t(x));
+
+type CompiledFilters = {
+  // Conditions on the inscription itself.
+  row: Test<IndexRow>;
+  // Conditions on one actor; null when no such filter is set.
+  actor: Test<Actor> | null;
+  // Type and object have to hold for one and the same benefaction.
+  benefaction: Test<ActorBenefaction> | null;
+};
+
+// Filters that describe an actor rather than the inscription.
+const ACTOR_FILTERS = [
+  "nomen",
+  "cognomen",
+  "socialStatuses",
+  "positionCanonicals",
+  "positionAbstracts",
+  "positionNormalizeds",
+  "benefactionTypes",
+  "objectTypes",
+  "relationshipTypes",
+] as const satisfies (keyof SearchFilters)[];
+
+/** Whether `mentionedAnywhere` can make a difference for these filters. */
+export function combinesActorFilters(f: SearchFilters): boolean {
+  const set = ACTOR_FILTERS.filter((k) => f[k]?.length);
+  // Nomen and cognomen always refer to one person.
+  return set.some((k) => k !== "nomen" && k !== "cognomen") && set.length > 1;
 }
+
+function compile(f: SearchFilters): CompiledFilters {
+  const place = f.placeUris?.length ? new Set(f.placeUris) : null;
+  const province = f.provinceUris?.length ? new Set(f.provinceUris) : null;
+  const keyword = f.keyword?.trim().toLowerCase();
+  const community = oneOf(f.communityTypes);
+  const divinity = oneOf(f.divinityTypes);
+
+  const nomen = oneOf(f.nomen);
+  const cognomen = oneOf(f.cognomen);
+  const status = oneOf(f.socialStatuses);
+  const canonical = oneOf(f.positionCanonicals);
+  const abstract = oneOf(f.positionAbstracts);
+  const normalized = oneOf(f.positionNormalizeds);
+  const benefactionType = oneOf(f.benefactionTypes);
+  const object = containsOneOf(f.objectTypes);
+  const relationship = oneOf(f.relationshipTypes);
+
+  const nameTests: (Test<Actor> | null)[] = [
+    nomen && ((a) => some(a.nomen, nomen)),
+    cognomen && ((a) => some(a.cognomen, cognomen)),
+  ];
+  const hasName = nameTests.some(Boolean);
+  const matchesName = all(nameTests);
+
+  const rowTests: (Test<IndexRow> | null)[] = [
+    place && ((r) => !!r.place && place.has(r.place)),
+    province && ((r) => !!r.province && province.has(r.province)),
+    f.datingFrom !== undefined
+      ? (r) => r.datingTo !== undefined && r.datingTo >= f.datingFrom!
+      : null,
+    f.datingTo !== undefined
+      ? (r) => r.datingFrom !== undefined && r.datingFrom <= f.datingTo!
+      : null,
+    keyword
+      ? (r) =>
+          [r.id, r.text ?? "", r.place ?? "", r.province ?? "", r.publication ?? ""]
+            .join(" ")
+            .toLowerCase()
+            .includes(keyword)
+      : null,
+    community && ((r) => some(r.communityTypes, community)),
+    divinity && ((r) => some(r.divinityTypes, divinity)),
+  ];
+
+  if (f.mentionedAnywhere) {
+    rowTests.push(
+      hasName ? (r) => r.actors.some(matchesName) : null,
+      status && ((r) => some(r.socialStatuses, status)),
+      canonical && ((r) => some(r.positionCanonicals, canonical)),
+      abstract && ((r) => some(r.positionAbstracts, abstract)),
+      normalized && ((r) => some(r.positionNormalizeds, normalized)),
+      benefactionType && ((r) => some(r.benefactionTypes, benefactionType)),
+      object && ((r) => some(r.objectTypes, object)),
+      relationship && ((r) => some(r.relationshipTypes, relationship)),
+    );
+    return { row: all(rowTests), actor: null, benefaction: null };
+  }
+
+  const benefaction =
+    benefactionType || object
+      ? all<ActorBenefaction>([
+          benefactionType && ((b) => some([b.type], benefactionType)),
+          object && ((b) => some(b.objects, object)),
+        ])
+      : null;
+  const actorTests: (Test<Actor> | null)[] = [
+    ...nameTests,
+    status && ((a) => some([a.status], status)),
+    canonical && ((a) => some(a.positions?.map((p) => p.canonical), canonical)),
+    abstract && ((a) => some(a.positions?.map((p) => p.abstract), abstract)),
+    normalized && ((a) => some(a.positions?.map((p) => p.normalized), normalized)),
+    benefaction && ((a) => !!a.benefactions?.some(benefaction)),
+    relationship && ((a) => some(a.relationships, relationship)),
+  ];
+  return {
+    row: all(rowTests),
+    actor: actorTests.some(Boolean) ? all(actorTests) : null,
+    benefaction,
+  };
+}
+
+const matches = (r: IndexRow, c: CompiledFilters): boolean =>
+  c.row(r) && (!c.actor || r.actors.some(c.actor));
 
 export function searchRows(rows: IndexRow[], f: SearchFilters): IndexRow[] {
-  const out: IndexRow[] = [];
-  for (const r of rows) if (matchesFilters(r, f)) out.push(r);
+  const compiled = compile(f);
+  const out = rows.filter((r) => matches(r, compiled));
   // Stable order by EDCS-ID
   out.sort((a, b) => a.id.localeCompare(b.id));
   return out;
+}
+
+export type ActorMatch = { name: string; facts: string[] };
+
+/**
+ * Who satisfies the actor filters on a matching row, and through what —
+ * the reason the row is in the results. Empty when no such filter is set or
+ * when conditions may be met by different actors.
+ */
+export function explainMatch(row: IndexRow, f: SearchFilters): ActorMatch[] {
+  const { actor, benefaction } = compile(f);
+  if (!actor) return [];
+  const canonical = oneOf(f.positionCanonicals);
+  const abstract = oneOf(f.positionAbstracts);
+  const normalized = oneOf(f.positionNormalizeds);
+  const relationship = oneOf(f.relationshipTypes);
+  return row.actors.flatMap((a, i) => {
+    if (!actor(a)) return [];
+    const positions = (a.positions ?? [])
+      .filter(
+        (p) =>
+          (canonical && some([p.canonical], canonical)) ||
+          (abstract && some([p.abstract], abstract)) ||
+          (normalized && some([p.normalized], normalized)),
+      )
+      .map((p) => p.normalized ?? p.canonical ?? p.abstract ?? "");
+    const benefactions = benefaction
+      ? (a.benefactions ?? [])
+          .filter(benefaction)
+          .map((b) => [b.type, b.objects?.join(", ")].filter(Boolean).join(" / "))
+      : [];
+    const relationships = relationship
+      ? (a.relationships ?? []).filter(relationship).map((t) => `${t} relationship`)
+      : [];
+    return {
+      // Person labels already include the social status.
+      name: a.name ?? row.persons[i],
+      facts: [...new Set([...positions, ...benefactions, ...relationships])],
+    };
+  });
 }
 
 export type FacetKindLocal =
   | "province"
   | "place"
   | "socialStatus"
+  | "positionCanonical"
   | "positionAbstract"
   | "positionNormalized"
   | "benefactionType"
@@ -198,148 +327,101 @@ export type FacetKindLocal =
   | "nomen"
   | "cognomen";
 
-function omitFacet(f: SearchFilters, kind: FacetKindLocal): SearchFilters {
-  const x: SearchFilters = { ...f };
-  switch (kind) {
-    case "province":
-      delete x.provinceUris;
-      break;
-    case "place":
-      delete x.placeUris;
-      break;
-    case "socialStatus":
-      delete x.socialStatuses;
-      break;
-    case "positionAbstract":
-      delete x.positionAbstracts;
-      break;
-    case "positionNormalized":
-      delete x.positionNormalizeds;
-      break;
-    case "benefactionType":
-      delete x.benefactionTypes;
-      break;
-    case "objectType":
-      delete x.objectTypes;
-      break;
-    case "relationshipType":
-      delete x.relationshipTypes;
-      break;
-    case "communityType":
-      delete x.communityTypes;
-      break;
-    case "divinityType":
-      delete x.divinityTypes;
-      break;
-    case "nomen":
-      delete x.nomen;
-      break;
-    case "cognomen":
-      delete x.cognomen;
-      break;
-  }
-  return x;
-}
+const FILTER_OF = {
+  province: "provinceUris",
+  place: "placeUris",
+  socialStatus: "socialStatuses",
+  positionCanonical: "positionCanonicals",
+  positionAbstract: "positionAbstracts",
+  positionNormalized: "positionNormalizeds",
+  benefactionType: "benefactionTypes",
+  objectType: "objectTypes",
+  relationshipType: "relationshipTypes",
+  communityType: "communityTypes",
+  divinityType: "divinityTypes",
+  nomen: "nomen",
+  cognomen: "cognomen",
+} as const satisfies Record<FacetKindLocal, keyof SearchFilters>;
 
-function bumpField(
-  counts: Map<string, number>,
-  values: string[] | undefined,
-): void {
-  if (!values) return;
-  for (const v of values) {
-    counts.set(v, (counts.get(v) ?? 0) + 1);
-  }
-}
+const FACET_KINDS = Object.keys(FILTER_OF) as FacetKindLocal[];
 
+const actorNames = (r: IndexRow, kind: "nomen" | "cognomen") =>
+  r.actors.flatMap((a) => a[kind] ?? []);
+
+// Every value of a facet mentioned on the inscription.
+const ROW_VALUES: Record<
+  FacetKindLocal,
+  (r: IndexRow) => (string | undefined)[] | undefined
+> = {
+  province: (r) => [r.province],
+  place: (r) => [r.place],
+  socialStatus: (r) => r.socialStatuses,
+  positionCanonical: (r) => r.positionCanonicals,
+  positionAbstract: (r) => r.positionAbstracts,
+  positionNormalized: (r) => r.positionNormalizeds,
+  benefactionType: (r) => r.benefactionTypes,
+  objectType: (r) => r.objectTypes,
+  relationshipType: (r) => r.relationshipTypes,
+  communityType: (r) => r.communityTypes,
+  divinityType: (r) => r.divinityTypes,
+  nomen: (r) => actorNames(r, "nomen"),
+  cognomen: (r) => actorNames(r, "cognomen"),
+};
+
+// The values one actor contributes; facets not listed describe the inscription.
+// `gifts` are the actor's benefactions that satisfy the benefaction filters.
+const ACTOR_VALUES: Partial<
+  Record<
+    FacetKindLocal,
+    (a: Actor, gifts: ActorBenefaction[]) => (string | undefined)[] | undefined
+  >
+> = {
+  socialStatus: (a) => [a.status],
+  positionCanonical: (a) => a.positions?.map((p) => p.canonical),
+  positionAbstract: (a) => a.positions?.map((p) => p.abstract),
+  positionNormalized: (a) => a.positions?.map((p) => p.normalized),
+  benefactionType: (_a, gifts) => gifts.map((g) => g.type),
+  objectType: (_a, gifts) => gifts.flatMap((g) => g.objects ?? []),
+  relationshipType: (a) => a.relationships,
+  nomen: (a) => a.nomen,
+  cognomen: (a) => a.cognomen,
+};
+
+/**
+ * Per facet, how many inscriptions would match if that value were the facet's
+ * only selection, given the other filters. When filters have to hold for one
+ * actor, only values of actors meeting the rest are counted.
+ */
 export function facetCounts(
   rows: IndexRow[],
   f: SearchFilters,
 ): Record<FacetKindLocal, Map<string, number>> {
-  const result = {
-    province: new Map<string, number>(),
-    place: new Map<string, number>(),
-    socialStatus: new Map<string, number>(),
-    positionAbstract: new Map<string, number>(),
-    positionNormalized: new Map<string, number>(),
-    benefactionType: new Map<string, number>(),
-    objectType: new Map<string, number>(),
-    relationshipType: new Map<string, number>(),
-    communityType: new Map<string, number>(),
-    divinityType: new Map<string, number>(),
-    nomen: new Map<string, number>(),
-    cognomen: new Map<string, number>(),
-  } satisfies Record<FacetKindLocal, Map<string, number>>;
-
-  // Pre-compute the "without facet K" filtered set for each K. For 9 facets
-  // over 56k rows this is ~500k row checks total — still well under 100ms
-  // in V8 because matchesFilters bails early on cheap predicates.
-  const KINDS: FacetKindLocal[] = [
-    "province",
-    "place",
-    "socialStatus",
-    "positionAbstract",
-    "positionNormalized",
-    "benefactionType",
-    "objectType",
-    "relationshipType",
-    "communityType",
-    "divinityType",
-    "nomen",
-    "cognomen",
-  ];
-
-  for (const kind of KINDS) {
-    const sub = omitFacet(f, kind);
-    const target = result[kind];
+  const result = {} as Record<FacetKindLocal, Map<string, number>>;
+  for (const kind of FACET_KINDS) {
+    const counts = new Map<string, number>();
+    const compiled = compile({ ...f, [FILTER_OF[kind]]: undefined });
+    const { actor, benefaction } = compiled;
+    const actorValues = actor && ACTOR_VALUES[kind];
     for (const r of rows) {
-      if (!matchesFilters(r, sub)) continue;
-      switch (kind) {
-        case "province":
-          if (r.province) target.set(r.province, (target.get(r.province) ?? 0) + 1);
-          break;
-        case "place":
-          if (r.place) target.set(r.place, (target.get(r.place) ?? 0) + 1);
-          break;
-        case "socialStatus":
-          bumpField(target, r.socialStatuses);
-          break;
-        case "positionAbstract":
-          bumpField(target, r.positionAbstracts);
-          break;
-        case "positionNormalized":
-          bumpField(target, r.positionNormalizeds);
-          break;
-        case "benefactionType":
-          bumpField(target, r.benefactionTypes);
-          break;
-        case "objectType":
-          bumpField(target, r.objectTypes);
-          break;
-        case "relationshipType":
-          bumpField(target, r.relationshipTypes);
-          break;
-        case "communityType":
-          bumpField(target, r.communityTypes);
-          break;
-        case "divinityType":
-          bumpField(target, r.divinityTypes);
-          break;
-        case "nomen": {
-          // Count each distinct nomen key once per inscription.
-          const seen = new Set<string>();
-          for (const p of r.personTuples) for (const k of p.nomen) seen.add(k);
-          for (const k of seen) target.set(k, (target.get(k) ?? 0) + 1);
-          break;
-        }
-        case "cognomen": {
-          const seen = new Set<string>();
-          for (const p of r.personTuples) for (const k of p.cognomen) seen.add(k);
-          for (const k of seen) target.set(k, (target.get(k) ?? 0) + 1);
-          break;
-        }
+      if (!matches(r, compiled)) continue;
+      const values = actorValues
+        ? r.actors
+            .filter(actor)
+            .flatMap(
+              (a) =>
+                actorValues(
+                  a,
+                  (benefaction
+                    ? a.benefactions?.filter(benefaction)
+                    : a.benefactions) ?? [],
+                ) ?? [],
+            )
+        : ROW_VALUES[kind](r);
+      for (const v of new Set(values)) {
+        if (v) counts.set(v, (counts.get(v) ?? 0) + 1);
       }
     }
+    result[kind] = counts;
   }
-
   return result;
 }

@@ -11,8 +11,9 @@
 //                         plus chunkCount so the client knows how many
 //                         inscriptions-<i>.json files to load.
 //
-// Run: node scripts/build-search-index.mjs
-// (also wired as `npm run data:index`).
+// Run: npm run data:index. That also runs build-actor-index.mjs, which replaces
+// the person-related fields with current data from the SPARQL endpoint and adds
+// the `actors` the search needs; this script's output alone is incomplete.
 
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";

@@ -1,0 +1,402 @@
+#!/usr/bin/env node
+// Refresh everything the search index says about people — persons, careers,
+// benefactions, relationships, communities — from the himiko SPARQL endpoint.
+//
+// Rewrites public/data/index/ in place. Fields that describe the inscription
+// itself (place, province, text, publication, dating, coordinates, external
+// links) are kept from the existing index; coordinates aren't in the endpoint.
+//
+// Besides the flat per-inscription arrays, each row gets `actors`: who holds
+// which positions and made which benefactions. That is what lets the search
+// require one person to satisfy several conditions at once.
+//
+// Run: npm run data:actors (reads FUSEKI_SPARQL_ENDPOINT from .env.local)
+
+import { readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { normalizeNameKeys } from "./name-normalize.mjs";
+
+const INDEX_DIR = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "public",
+  "data",
+  "index",
+);
+const ENDPOINT = process.env.FUSEKI_SPARQL_ENDPOINT;
+if (!ENDPOINT) {
+  console.error("Set FUSEKI_SPARQL_ENDPOINT (in .env.local)");
+  process.exit(1);
+}
+
+const EPIG = "http://epigraphic-careers.org/ontology#";
+const INTR = "urn:himiko:ontology:intrinsic:";
+const PREFIXES = `
+  PREFIX epig: <${EPIG}>
+  PREFIX intr: <${INTR}>
+  PREFIX prov: <http://www.w3.org/ns/prov#>
+`;
+
+// The bulk queries return tens of MB and the server sometimes drops the
+// connection midway, so retry a couple of times.
+async function select(body, attempts = 3) {
+  for (let i = 1; ; i++) {
+    try {
+      return await selectOnce(body);
+    } catch (e) {
+      if (i === attempts) throw e;
+      console.warn(`Query failed (${e.message}); retrying`);
+      await new Promise((r) => setTimeout(r, 2000 * i));
+    }
+  }
+}
+
+async function selectOnce(body) {
+  const res = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Accept: "application/sparql-results+json",
+    },
+    body: `query=${encodeURIComponent(PREFIXES + body)}`,
+  });
+  if (!res.ok) throw new Error(`SPARQL failed: ${res.status} ${await res.text()}`);
+  return (await res.json()).results.bindings;
+}
+
+const localName = (uri) => uri.split(/[#/:]/).pop();
+const edcsOf = (uri) => uri.match(/\/(EDCS-[^/]+)/)?.[1];
+// ".../person/12" -> 12, ".../career/3_v1" -> 3
+const ordinal = (uri) => Number(uri.match(/\/(\d+)(?:_v\d+)?$/)?.[1] ?? 0);
+const num = (x) => (x == null || x === "" || !Number.isFinite(Number(x)) ? null : Number(x));
+
+function uniqSorted(values) {
+  return [...new Set(values.filter(Boolean).map((v) => String(v).trim()))]
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+}
+
+// Picks the extraction run to use per inscription, by the same rule as
+// queryInscriptionNetwork in app/utils/sparql.ts (see LATEST RUN there): the
+// run with the most recent interpretation act not shared with another run.
+async function latestRuns() {
+  const runs = new Map(); // edcsId -> graph[]
+  for (const b of await select(`
+    SELECT DISTINCT ?run ?insc WHERE {
+      GRAPH ?m { ?run epig:interpretsInscription ?insc }
+      FILTER(CONTAINS(STR(?run), "/claude/"))
+    }`)) {
+    const id = b.insc.value.split("/").pop();
+    if (!runs.has(id)) runs.set(id, []);
+    runs.get(id).push(b.run.value);
+  }
+
+  const multi = [...runs.values()].filter((g) => g.length > 1);
+  const acts = new Map(); // graph -> Map<act, time>
+  const graphs = multi.flat();
+  for (let i = 0; i < graphs.length; i += 1000) {
+    const values = graphs.slice(i, i + 1000).map((g) => `<${g}>`).join(" ");
+    for (const b of await select(`
+      SELECT DISTINCT ?run ?act ?time WHERE {
+        VALUES ?run { ${values} }
+        GRAPH ?m { { ?run prov:wasGeneratedBy ?act } UNION { ?run prov:wasInfluencedBy ?act } }
+        GRAPH ?a { ?act prov:generatedAtTime ?time }
+      }`)) {
+      if (!acts.has(b.run.value)) acts.set(b.run.value, new Map());
+      acts.get(b.run.value).set(b.act.value, Date.parse(b.time.value));
+    }
+  }
+
+  const latest = new Map();
+  for (const [id, candidates] of runs) {
+    const lastOwnAct = (g) =>
+      Math.max(
+        -Infinity,
+        ...[...(acts.get(g) ?? [])]
+          .filter(([act]) => !candidates.some((o) => o !== g && acts.get(o)?.has(act)))
+          .map(([, time]) => time),
+      );
+    const ranked = candidates
+      .map((g) => ({ g, t: candidates.length > 1 ? lastOwnAct(g) : 0 }))
+      .sort((a, b) => (a.t === b.t ? (a.g < b.g ? 1 : -1) : b.t > a.t ? 1 : -1));
+    latest.set(id, ranked[0].g);
+  }
+  console.log(`${latest.size} inscriptions, ${multi.length} with several runs`);
+  return latest;
+}
+
+// All resources of one class as edcsId -> [{ uri, <property>: [values] }],
+// limited to the chosen run and to versions not revised within it.
+async function resources(type, properties, latest, revised) {
+  const bindings = await select(`
+    SELECT ?g ?s ?p ?o WHERE {
+      VALUES ?p { ${properties.join(" ")} }
+      GRAPH ?g { ?s a epig:${type} ; ?p ?o }
+    }`);
+  const byUri = new Map();
+  for (const { g, s, p, o } of bindings) {
+    const id = edcsOf(s.value);
+    if (latest.get(id) !== g.value || revised.has(`${g.value} ${s.value}`)) continue;
+    if (!byUri.has(s.value)) byUri.set(s.value, { id, uri: s.value });
+    const key = localName(p.value);
+    (byUri.get(s.value)[key] ??= []).push(o.value);
+  }
+  const byId = new Map();
+  for (const r of byUri.values()) {
+    if (!byId.has(r.id)) byId.set(r.id, []);
+    byId.get(r.id).push(r);
+  }
+  for (const list of byId.values()) list.sort((a, b) => ordinal(a.uri) - ordinal(b.uri));
+  console.log(`${type}: ${byUri.size}`);
+  return byId;
+}
+
+// The extractor's own object type plus the later rule-based classification
+// ("…/object/funerary.tomb" -> "tomb"): a "monumentum funerarium" typed only as
+// "building" is found under "tomb" too. Subtypes that only say the object could
+// not be determined are left out.
+const UNDETERMINED = new Set(["unspecified", "illegible", "verb only"]);
+const objectTypesOf = (o) => [
+  ...(o.objectType ?? []),
+  ...(o.objectSubtype ?? [])
+    .map((uri) => localName(uri).split(".").pop().replaceAll("_", " "))
+    .filter((t) => !UNDETERMINED.has(t)),
+];
+
+// Drop empty values so the index stays small.
+const compact = (o) =>
+  Object.fromEntries(
+    Object.entries(o).filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && v.length === 0)),
+  );
+
+function interpretation(persons, careers, benefactions, objects, relationships, communities) {
+  const nameOf = new Map();
+  for (const p of persons) nameOf.set(p.uri, p.surfaceForm?.[0] || p.personName?.[0] || "?");
+  for (const c of communities) nameOf.set(c.uri, c.normalizedForm?.[0] || c.surfaceForm?.[0] || "?");
+
+  // Actors 0..n-1 are the persons, in the order of the row's `persons` labels.
+  // Groups (or an unstated agent) follow and carry their own `name`.
+  const actors = new Map();
+  for (const p of persons) {
+    actors.set(p.uri, {
+      nomen: normalizeNameKeys(p.nomen?.[0]),
+      cognomen: normalizeNameKeys(p.cognomen?.[0]),
+      status: p.socialStatus?.[0],
+      positions: [],
+      benefactions: [],
+      relationships: [],
+    });
+  }
+  const actor = (uri) => {
+    if (!actors.has(uri)) {
+      actors.set(uri, {
+        name: nameOf.get(uri) ?? "(agent not stated)",
+        nomen: [],
+        cognomen: [],
+        positions: [],
+        benefactions: [],
+        relationships: [],
+      });
+    }
+    return actors.get(uri);
+  };
+
+  const personOrder = new Map(persons.map((p, i) => [p.uri, i]));
+  const orderedCareers = careers.toSorted(
+    (a, b) =>
+      (personOrder.get(a.subject?.[0]) ?? 0) - (personOrder.get(b.subject?.[0]) ?? 0) ||
+      (num(a.order?.[0]) ?? 0) - (num(b.order?.[0]) ?? 0),
+  );
+  const careerLines = [];
+  for (const c of orderedCareers) {
+    const label = c.positionNormalized?.[0] || c.positionText?.[0] || c.positionAbstract?.[0];
+    for (const s of c.subject ?? []) {
+      actor(s).positions.push(
+        compact({
+          normalized: c.positionNormalized?.[0],
+          abstract: c.positionAbstract?.[0],
+          canonical: c.positionCanonical && localName(c.positionCanonical[0]),
+        }),
+      );
+      if (label) careerLines.push(`${nameOf.get(s) ?? "?"}: ${label}`);
+    }
+  }
+
+  const benefactionLines = [];
+  for (const b of benefactions) {
+    const type = b.benefactionType?.[0];
+    const text = b.objectText?.[0];
+    const objectTypes = uniqSorted([
+      ...objectTypesOf(b),
+      ...(b.hasObjectStatement ?? []).flatMap((uri) => objects.get(uri) ?? []),
+    ]);
+    const agents = b.agent ?? [""];
+    for (const a of agents) actor(a).benefactions.push(compact({ type, objects: objectTypes, text }));
+    const object = [b.objectType?.[0], text].filter(Boolean).join(" ");
+    benefactionLines.push(
+      `${agents.map((a) => nameOf.get(a) ?? "?").join(", ")}: ${type ?? "?"}${object ? ` / ${object}` : ""}`,
+    );
+  }
+
+  for (const r of relationships) {
+    for (const end of new Set([r.source?.[0], r.target?.[0]])) {
+      if (end) actor(end).relationships.push(r.relationshipType?.[0]);
+    }
+  }
+
+  const all = [...actors.values()];
+  const positions = all.flatMap((a) => a.positions);
+  const gifts = all.flatMap((a) => a.benefactions);
+  return {
+    socialStatuses: uniqSorted(all.map((a) => a.status)),
+    positionCanonicals: uniqSorted(positions.map((p) => p.canonical)),
+    positionAbstracts: uniqSorted(positions.map((p) => p.abstract)),
+    positionNormalizeds: uniqSorted(positions.map((p) => p.normalized)),
+    benefactionTypes: uniqSorted(gifts.map((g) => g.type)),
+    objectTypes: uniqSorted(gifts.flatMap((g) => g.objects ?? [])),
+    relationshipTypes: uniqSorted(relationships.map((r) => r.relationshipType?.[0])),
+    communityTypes: uniqSorted(communities.map((c) => c.communityType?.[0])),
+    ageAtDeath: persons.map((p) => num(p.ageAtDeath?.[0])).filter((n) => n != null),
+    divinityTypes: uniqSorted(
+      persons.filter((p) => p.isDivinity?.[0] === "true").map((p) => p.divinityType?.[0]),
+    ),
+    benefactionCosts: benefactions
+      .map((b) => ({ type: b.benefactionType?.[0], cost: num(b.costNumeric?.[0]) }))
+      .filter((b) => b.cost != null),
+    persons: persons.map((p) =>
+      p.socialStatus ? `${nameOf.get(p.uri)} (${p.socialStatus[0]})` : nameOf.get(p.uri),
+    ),
+    actors: all.map((a) => compact({ ...a, relationships: uniqSorted(a.relationships) })),
+    careers: careerLines,
+    benefactions: benefactionLines,
+    relationships: relationships.map((r) => {
+      const property = r.relationshipProperty?.[0];
+      return `${nameOf.get(r.source?.[0]) ?? "?"} —[${r.relationshipType?.[0] ?? "rel"}${property ? `/${property}` : ""}]→ ${nameOf.get(r.target?.[0]) ?? "?"}`;
+    }),
+    communities: communities.map((c) =>
+      c.communityType ? `${nameOf.get(c.uri)} (${c.communityType[0]})` : nameOf.get(c.uri),
+    ),
+  };
+}
+
+// Name vocabulary: normalized key -> commonest spelling, #inscriptions.
+function nameVocab(personsById, property) {
+  const agg = new Map();
+  for (const persons of personsById.values()) {
+    const seen = new Set();
+    for (const p of persons) {
+      const raw = p[property]?.[0];
+      for (const key of normalizeNameKeys(raw)) {
+        if (!agg.has(key)) agg.set(key, { count: 0, displays: new Map() });
+        const e = agg.get(key);
+        e.displays.set(raw, (e.displays.get(raw) ?? 0) + 1);
+        if (!seen.has(key)) e.count++;
+        seen.add(key);
+      }
+    }
+  }
+  return [...agg]
+    .map(([key, { count, displays }]) => ({
+      key,
+      display: [...displays].reduce((best, d) => (d[1] > best[1] ? d : best))[0],
+      count,
+    }))
+    .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
+}
+
+async function main() {
+  const facetsPath = join(INDEX_DIR, "facets.json");
+  const facetsFile = JSON.parse(await readFile(facetsPath, "utf-8"));
+  const chunks = await Promise.all(
+    Array.from({ length: facetsFile.chunkCount }, async (_, i) => {
+      const path = join(INDEX_DIR, `inscriptions-${i}.json`);
+      return { path, data: JSON.parse(await readFile(path, "utf-8")) };
+    }),
+  );
+
+  const [latest, revisions] = await Promise.all([
+    latestRuns(),
+    select(`SELECT ?g ?old WHERE { GRAPH ?g { ?new prov:wasRevisionOf ?old } }`),
+  ]);
+  const revised = new Set(revisions.map((b) => `${b.g.value} ${b.old.value}`));
+  const load = (type, properties) => resources(type, properties, latest, revised);
+
+  const [persons, careers] = await Promise.all([
+    load("PersonReference", [
+      "intr:surfaceForm", "epig:personName", "epig:nomen", "epig:cognomen",
+      "epig:socialStatus", "epig:ageAtDeath", "epig:isDivinity", "epig:divinityType",
+    ]),
+    load("CareerStatement", [
+      "epig:subject", "epig:order", "epig:positionText", "epig:positionNormalized",
+      "epig:positionAbstract", "epig:positionCanonical",
+    ]),
+  ]);
+  const [benefactions, objectStatements] = await Promise.all([
+    load("BenefactionStatement", [
+      "epig:agent", "epig:benefactionType", "epig:objectType", "epig:objectText",
+      "epig:objectSubtype", "epig:costNumeric", "epig:hasObjectStatement",
+    ]),
+    load("BenefactionObjectStatement", ["epig:objectType", "epig:objectSubtype"]),
+  ]);
+  const [relationships, communities] = await Promise.all([
+    load("RelationshipStatement", [
+      "epig:source", "epig:target", "epig:relationshipType", "epig:relationshipProperty",
+    ]),
+    load("CommunityReference", ["intr:surfaceForm", "intr:normalizedForm", "epig:communityType"]),
+  ]);
+  const objects = new Map(
+    [...objectStatements.values()].flat().map((o) => [o.uri, objectTypesOf(o)]),
+  );
+
+  const generatedAt = new Date().toISOString();
+  const rows = [];
+  // Inscriptions whose text is just "?" were never interpreted (36 of them as
+  // of 2026-12); they get empty fields. Many more would mean a partial result.
+  const missing = chunks
+    .flatMap((c) => c.data.inscriptions)
+    .filter((row) => !latest.has(row.id));
+  console.log(`${missing.length} inscriptions without an interpretation`);
+  if (missing.length > 500) throw new Error("Endpoint looks incomplete; index not written");
+  for (const { data } of chunks) {
+    data.generatedAt = generatedAt;
+    data.inscriptions = data.inscriptions.map((row) => {
+      const { personTuples: _legacy, ...kept } = row;
+      const of = (m) => m.get(row.id) ?? [];
+      return {
+        ...kept,
+        ...interpretation(
+          of(persons), of(careers), of(benefactions), objects, of(relationships), of(communities),
+        ),
+      };
+    });
+    rows.push(...data.inscriptions);
+  }
+
+  const vocab = (field) => uniqSorted(rows.flatMap((r) => r[field]));
+  Object.assign(facetsFile, { generatedAt });
+  Object.assign(facetsFile.facets, {
+    socialStatus: vocab("socialStatuses"),
+    positionCanonical: vocab("positionCanonicals"),
+    positionAbstract: vocab("positionAbstracts"),
+    positionNormalized: vocab("positionNormalizeds"),
+    benefactionType: vocab("benefactionTypes"),
+    objectType: vocab("objectTypes"),
+    relationshipType: vocab("relationshipTypes"),
+    communityType: vocab("communityTypes"),
+    divinityType: vocab("divinityTypes"),
+    nomen: nameVocab(persons, "nomen"),
+    cognomen: nameVocab(persons, "cognomen"),
+  });
+
+  // Everything is fetched and built before the first write, so a failed query
+  // never leaves a half-updated index.
+  for (const { path, data } of chunks) await writeFile(path, JSON.stringify(data));
+  await writeFile(facetsPath, JSON.stringify(facetsFile, null, 2));
+  console.log(`Updated ${rows.length} inscriptions in ${INDEX_DIR}`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

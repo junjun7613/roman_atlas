@@ -11,6 +11,8 @@ export type SearchFilters = {
   datingFrom?: number;
   datingTo?: number;
   socialStatuses?: string[];
+  // Controlled position name, e.g. "duovir" for duovir / IIvir / duumvir.
+  positionCanonicals?: string[];
   positionAbstracts?: string[];
   positionNormalizeds?: string[];
   benefactionTypes?: string[];
@@ -25,6 +27,9 @@ export type SearchFilters = {
   // inscription must satisfy both.
   nomen?: string[];
   cognomen?: string[];
+  // Person, benefaction and relationship filters must all hold for one actor
+  // unless this is set; then it is enough that the inscription mentions each.
+  mentionedAnywhere?: boolean;
   limit?: number;
   offset?: number;
 };
@@ -41,6 +46,7 @@ export function hasAnyFilter(f: SearchFilters): boolean {
     f.datingFrom !== undefined ||
     f.datingTo !== undefined ||
     nonEmpty(f.socialStatuses) ||
+    nonEmpty(f.positionCanonicals) ||
     nonEmpty(f.positionAbstracts) ||
     nonEmpty(f.positionNormalizeds) ||
     nonEmpty(f.benefactionTypes) ||

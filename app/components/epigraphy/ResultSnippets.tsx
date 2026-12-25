@@ -1,5 +1,6 @@
 "use client";
 
+import type { ActorMatch } from "@/app/lib/epigraphy/local-search";
 import type { InscriptionResult } from "@/app/lib/epigraphy/types";
 
 type Props = {
@@ -8,6 +9,8 @@ type Props = {
   onSelect: (edcsId: string) => void;
   // Committed keyword, emphasised inside the inscription text.
   keyword?: string;
+  // Who meets the person-related filters, by EDCS-ID.
+  matches: Map<string, ActorMatch[]>;
 };
 
 const LEAD = 80;
@@ -35,11 +38,13 @@ export default function ResultSnippets({
   selectedEdcsId,
   onSelect,
   keyword,
+  matches,
 }: Props) {
   return (
     <ol className="flex max-w-[680px] flex-col gap-2">
       {results.map((r, i) => {
         const active = r.edcsId === selectedEdcsId;
+        const matched = (matches.get(r.edcsId) ?? []).slice(0, MAX_PERSONS);
         // First reference only: concordances ("A = B = C") are often long
         // enough to push the findspot out of the title.
         const reference = r.publication?.split(/ \| | = /)[0];
@@ -80,7 +85,15 @@ export default function ResultSnippets({
                 <span className="text-muted-foreground">No text recorded</span>
               )}
             </p>
-            {persons.length > 0 && (
+            {matched.map((m, j) => (
+              <p key={j} className="mt-1 text-sm">
+                <span className="font-medium">{m.name}</span>
+                {m.facts.length > 0 && (
+                  <span className="text-primary"> → {m.facts.join(" · ")}</span>
+                )}
+              </p>
+            ))}
+            {matched.length === 0 && persons.length > 0 && (
               <p className="mt-1 truncate text-xs text-muted-foreground">
                 Persons: {persons.slice(0, MAX_PERSONS).join(" · ")}
                 {persons.length > MAX_PERSONS &&

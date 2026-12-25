@@ -2,7 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { SearchFilters } from "@/app/lib/epigraphy/queries";
-import type { FacetVocab } from "@/app/lib/epigraphy/local-search";
+import {
+  combinesActorFilters,
+  type FacetVocab,
+} from "@/app/lib/epigraphy/local-search";
 import TagMultiSelect, { type TagOption } from "./TagMultiSelect";
 import TimeSlider, { formatYear, type TimeSliderProps } from "./TimeSlider";
 import NameAutocompleteInput from "./NameAutocompleteInput";
@@ -252,22 +255,24 @@ export default function FilterChips({
           "nomen",
           "cognomen",
           "socialStatuses",
+          "positionCanonicals",
           "positionAbstracts",
           "positionNormalizeds",
         )}
       >
         {nameInput("nomen", "Iulius")}
         {nameInput("cognomen", "Caesar")}
-        {picked("nomen").length > 0 && picked("cognomen").length > 0 && (
-          <p className="text-xs text-muted-foreground">
-            The same person must match both names
-          </p>
-        )}
         {select(
           "Social status",
           "socialStatuses",
           "socialStatus",
           vocab?.socialStatus,
+        )}
+        {select(
+          "Position (spelling variants combined)",
+          "positionCanonicals",
+          "positionCanonical",
+          vocab?.positionCanonical,
         )}
         {select(
           "Position (abstract)",
@@ -319,6 +324,25 @@ export default function FilterChips({
       <Chip label="Deity" selected={picked("divinityTypes")}>
         {select("Deity", "divinityTypes", "divinityType", vocab?.divinityType, true)}
       </Chip>
+      {combinesActorFilters(filters) && (
+        <label
+          className="flex cursor-pointer items-center gap-1.5 px-1 text-sm"
+          title="On: one person or group must meet every Person, Benefaction and Relationship condition. Off: the inscription only has to mention each of them."
+        >
+          <input
+            type="checkbox"
+            checked={!filters.mentionedAnywhere}
+            onChange={(e) =>
+              onChange({
+                ...filters,
+                mentionedAnywhere: e.target.checked ? undefined : true,
+              })
+            }
+            className="accent-primary"
+          />
+          Same person
+        </label>
+      )}
       {anyActive && (
         <button
           type="button"

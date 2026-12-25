@@ -9,7 +9,7 @@
 // Output shapes mirror the existing roman_atlas stat types where practical, so
 // the info panel can render them with familiar UI.
 
-import type { IndexRow } from "./local-search";
+import type { Actor, IndexRow } from "./local-search";
 
 export type AgeAtDeathStats = {
   averageAge: number;
@@ -116,13 +116,13 @@ function frequency(
 
 function nameFrequency(
   rows: IndexRow[],
-  pick: (p: { nomen: string[]; cognomen: string[] }) => string[],
+  pick: (a: Actor) => string[] | undefined,
   limit?: number,
 ): FrequencyEntry[] {
   const counts = new Map<string, number>();
   for (const r of rows) {
     const seen = new Set<string>();
-    for (const p of r.personTuples) for (const k of pick(p)) if (k) seen.add(k);
+    for (const a of r.actors) for (const k of pick(a) ?? []) if (k) seen.add(k);
     for (const k of seen) counts.set(k, (counts.get(k) ?? 0) + 1);
   }
   const out = Array.from(counts.entries())
