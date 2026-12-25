@@ -72,7 +72,7 @@ function Chip({
             : "border-border text-muted-foreground hover:bg-muted")
         }
       >
-        <span className="max-w-[200px] truncate">
+        <span className="max-w-[300px] truncate">
           {active ? `${label}: ${selected[0]}` : label}
         </span>
         {selected.length > 1 && <span>+{selected.length - 1}</span>}
@@ -306,13 +306,30 @@ export default function FilterChips({
       </Chip>
       <Chip
         label="Relationship & community"
-        selected={picked("relationshipTypes", "communityTypes")}
+        selected={[
+          ...picked("relationshipTypes"),
+          ...picked("relationshipRoles").map((r) => `is ${r}`),
+          ...picked("relationshipCounterparts").map((r) => `has ${r}`),
+          ...picked("communityTypes"),
+        ]}
       >
         {select(
           "Relationship type",
           "relationshipTypes",
           "relationshipType",
           vocab?.relationshipType,
+        )}
+        {select(
+          "Person is … (e.g. somebody's son, patron)",
+          "relationshipRoles",
+          "relationshipRole",
+          vocab?.relationshipRole,
+        )}
+        {select(
+          "Person has … (e.g. a son, a patron)",
+          "relationshipCounterparts",
+          "relationshipCounterpart",
+          vocab?.relationshipRole,
         )}
         {select(
           "Community type",

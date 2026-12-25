@@ -18,6 +18,10 @@ export type SearchFilters = {
   benefactionTypes?: string[];
   objectTypes?: string[];
   relationshipTypes?: string[];
+  // What the person is to someone else ("son": is somebody's son) …
+  relationshipRoles?: string[];
+  // … and whom they have ("son": has a son).
+  relationshipCounterparts?: string[];
   communityTypes?: string[];
   // Deity/divinity names attested on the inscription, kept independent of the
   // person-name facets (a deity is its own element, not part of a person name).
@@ -52,6 +56,8 @@ export function hasAnyFilter(f: SearchFilters): boolean {
     nonEmpty(f.benefactionTypes) ||
     nonEmpty(f.objectTypes) ||
     nonEmpty(f.relationshipTypes) ||
+    nonEmpty(f.relationshipRoles) ||
+    nonEmpty(f.relationshipCounterparts) ||
     nonEmpty(f.communityTypes) ||
     nonEmpty(f.divinityTypes) ||
     nonEmpty(f.nomen) ||

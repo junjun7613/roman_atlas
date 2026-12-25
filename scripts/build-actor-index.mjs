@@ -239,10 +239,18 @@ function interpretation(persons, careers, benefactions, objects, relationships, 
     );
   }
 
+  // "source —[family/son]→ target" reads "source is the son of target", so the
+  // property goes to the source as `is` and to the target as `has`. `with` is
+  // the other party's index in `actors`.
   for (const r of relationships) {
-    for (const end of new Set([r.source?.[0], r.target?.[0]])) {
-      if (end) actor(end).relationships.push(r.relationshipType?.[0]);
-    }
+    const [source, target] = [r.source?.[0], r.target?.[0]];
+    if (!source || !target) continue;
+    const [from, to] = [actor(source), actor(target)];
+    const type = r.relationshipType?.[0];
+    const role = r.relationshipProperty?.[0];
+    const order = [...actors.keys()];
+    from.relationships.push(compact({ type, is: role, with: order.indexOf(target) }));
+    to.relationships.push(compact({ type, has: role, with: order.indexOf(source) }));
   }
 
   const all = [...actors.values()];
@@ -256,6 +264,7 @@ function interpretation(persons, careers, benefactions, objects, relationships, 
     benefactionTypes: uniqSorted(gifts.map((g) => g.type)),
     objectTypes: uniqSorted(gifts.flatMap((g) => g.objects ?? [])),
     relationshipTypes: uniqSorted(relationships.map((r) => r.relationshipType?.[0])),
+    relationshipRoles: uniqSorted(relationships.map((r) => r.relationshipProperty?.[0])),
     communityTypes: uniqSorted(communities.map((c) => c.communityType?.[0])),
     ageAtDeath: persons.map((p) => num(p.ageAtDeath?.[0])).filter((n) => n != null),
     divinityTypes: uniqSorted(
@@ -267,7 +276,7 @@ function interpretation(persons, careers, benefactions, objects, relationships, 
     persons: persons.map((p) =>
       p.socialStatus ? `${nameOf.get(p.uri)} (${p.socialStatus[0]})` : nameOf.get(p.uri),
     ),
-    actors: all.map((a) => compact({ ...a, relationships: uniqSorted(a.relationships) })),
+    actors: all.map(compact),
     careers: careerLines,
     benefactions: benefactionLines,
     relationships: relationships.map((r) => {
@@ -383,6 +392,7 @@ async function main() {
     benefactionType: vocab("benefactionTypes"),
     objectType: vocab("objectTypes"),
     relationshipType: vocab("relationshipTypes"),
+    relationshipRole: vocab("relationshipRoles"),
     communityType: vocab("communityTypes"),
     divinityType: vocab("divinityTypes"),
     nomen: nameVocab(persons, "nomen"),
