@@ -811,8 +811,9 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
   // himiko schema (epig: = EPIG in namespace.ts,
   //                p:   = urn:himiko:ontology:physical:,
   //                intr: = urn:himiko:ontology:intrinsic:):
-  //   PersonReference <.../entityref/EDCS-ID/person/N> ; epig:personName /
-  //                   intr:surfaceForm / epig:socialStatus (all direct literals)
+  //   PersonReference <.../entityref/EDCS-ID/person/N> ; intr:surfaceForm
+  //                   (spelling on the stone) / rdfs:label (readable form, only when
+  //                   it differs) / epig:socialStatus (all direct literals)
   //   CareerStatement       epig:subject ?person ; epig:position*/order
   //   BenefactionStatement  epig:agent ?person ; epig:benefactionType/objectText/objectType
   //   RelationshipStatement epig:source/epig:target ?person ; epig:relationshipType/Property
@@ -862,6 +863,7 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
     PREFIX p: <urn:himiko:ontology:physical:>
     PREFIX intr: <urn:himiko:ontology:intrinsic:>
     PREFIX prov: <http://www.w3.org/ns/prov#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
     SELECT DISTINCT
         ?inscription
@@ -925,8 +927,9 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
             GRAPH ?latest {
                 ?person a epig:PersonReference .
                 FILTER(STRSTARTS(STR(?person), "${RESOURCE_BASE}entityref/${edcsId}/"))
-                OPTIONAL { ?person epig:personName ?person_name . }
-                OPTIONAL { ?person intr:surfaceForm ?person_label . }
+                OPTIONAL { ?person intr:surfaceForm ?person_name . }
+                OPTIONAL { ?person rdfs:label ?readable_name . }
+                BIND(COALESCE(?readable_name, ?person_name) AS ?person_label)
                 OPTIONAL { ?person epig:normalizedName ?normalized_name . }
                 OPTIONAL { ?person epig:socialStatus ?social_status . }
             }
@@ -1068,7 +1071,7 @@ export interface EntityVersionField {
   // Predicate local name, e.g. "relationshipType".
   property: string
   // Display values: literals as-is; resources as "Name (person/1)" when the
-  // same run gives them a personName, else the last two URI segments.
+  // same run gives them a name, else the last two URI segments.
   values: string[]
 }
 
@@ -1118,6 +1121,7 @@ export async function queryEntityHistory(edcsId: string, uri: string): Promise<E
 
   const query = `
     PREFIX epig: <${EPIG}>
+    PREFIX intr: <urn:himiko:ontology:intrinsic:>
     PREFIX prov: <http://www.w3.org/ns/prov#>
 
     SELECT ?g ?runTime ?s ?p ?o ?oLabel ?actType ?actTime ?revOf WHERE {
@@ -1130,7 +1134,7 @@ export async function queryEntityHistory(edcsId: string, uri: string): Promise<E
       VALUES ?s { ${candidates} }
       GRAPH ?g {
         ?s ?p ?o .
-        OPTIONAL { ?o epig:personName ?oLabel . }
+        OPTIONAL { ?o a epig:PersonReference ; intr:surfaceForm ?oLabel . }
       }
       OPTIONAL {
         GRAPH ?g { ?s prov:wasGeneratedBy ?act . }
