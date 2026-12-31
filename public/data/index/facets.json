@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T05:04:13.255Z",
+  "generatedAt": "2026-12-31T05:22:40.431Z",
   "count": 51941,
   "chunkCount": 6,
   "facets": {
@@ -36195,11 +36195,6 @@
         "count": 34
       },
       {
-        "key": "augustus",
-        "display": "Augustus",
-        "count": 34
-      },
-      {
         "key": "cerialis",
         "display": "Cerialis",
         "count": 34
@@ -36233,6 +36228,11 @@
         "key": "verus maximus",
         "display": "Verus Maximus",
         "count": 34
+      },
+      {
+        "key": "augustus",
+        "display": "Augustus",
+        "count": 33
       },
       {
         "key": "bonifatia",
@@ -36750,11 +36750,6 @@
         "count": 22
       },
       {
-        "key": "saturnus",
-        "display": "Saturnus",
-        "count": 22
-      },
-      {
         "key": "tacitus",
         "display": "Tacitus",
         "count": 22
@@ -36947,6 +36942,11 @@
       {
         "key": "octavianus",
         "display": "Octavianus",
+        "count": 19
+      },
+      {
+        "key": "saturnus",
+        "display": "Saturnus",
         "count": 19
       },
       {
