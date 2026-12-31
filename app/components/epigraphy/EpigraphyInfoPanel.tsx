@@ -9,6 +9,7 @@ import EpigraphyStatsView from "./EpigraphyStatsView";
 import { AssessmentPills } from "./AssessmentBadge";
 import EpigraphyRagPanel from "./EpigraphyRagPanel";
 import {
+  queryAssessment,
   queryInscriptionNetwork,
   queryLiteratureReferences,
   type AssessmentStatus,
@@ -126,6 +127,28 @@ export default function EpigraphyInfoPanel({
     () => rows.find((r) => r.id === selectedEdcsId) ?? null,
     [rows, selectedEdcsId],
   );
+
+  // The index only knows the status as of its last build, so ask the endpoint
+  // for the current one. Until it answers, or if it fails, show the index's.
+  const selectedId = selectedRow?.id;
+  const [liveStatus, setLiveStatus] = useState<{
+    id: string;
+    status: AssessmentStatus;
+  } | null>(null);
+  useEffect(() => {
+    if (!selectedId) return;
+    let cancelled = false;
+    queryAssessment(selectedId)
+      .then(({ inscription }) => {
+        if (!cancelled && inscription) {
+          setLiveStatus({ id: selectedId, status: inscription });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId]);
 
   const stats = useMemo(() => computeStats(rows), [rows]);
 
@@ -417,7 +440,11 @@ export default function EpigraphyInfoPanel({
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-sm font-semibold">Extracted by AI</h3>
                     <AssessmentPills
-                      status={selectedRow.assessment ?? { status: "unassessed" }}
+                      status={
+                        (liveStatus?.id === selectedRow.id
+                          ? liveStatus.status
+                          : selectedRow.assessment) ?? { status: "unassessed" }
+                      }
                     />
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
