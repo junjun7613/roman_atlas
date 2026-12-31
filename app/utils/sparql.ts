@@ -815,7 +815,8 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
   //                intr: = urn:himiko:ontology:intrinsic:):
   //   PersonReference <.../entityref/EDCS-ID/person/N> ; intr:surfaceForm
   //                   (spelling on the stone) / rdfs:label (readable form, only when
-  //                   it differs) / epig:socialStatus (all direct literals)
+  //                   it differs) / intr:normalizedForm
+  //                   (usual name, "Caracalla") / epig:socialStatus (all direct literals)
   //   DeityReference  <.../entityref/EDCS-ID/deity/N> ; intr:surfaceForm /
   //                   intr:normalizedForm. Gods that were recorded as persons
   //                   (epig:isDivinity true) move to this class step by step, so
@@ -938,7 +939,7 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
                 OPTIONAL { ?person intr:surfaceForm ?person_name . }
                 OPTIONAL { ?person rdfs:label ?readable_name . }
                 BIND(COALESCE(?readable_name, ?person_name) AS ?person_label)
-                OPTIONAL { ?person epig:normalizedName ?normalized_name . }
+                OPTIONAL { ?person intr:normalizedForm ?normalized_name . }
                 OPTIONAL { ?person epig:socialStatus ?social_status . }
             }
         }
@@ -1032,7 +1033,8 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
         person: binding.person?.value,
         person_name: binding.person_name?.value,
         person_label: binding.person_label?.value,
-        normalized_name: binding.normalized_name?.value,
+        // "Geta (emperor)" -> "Geta", as in the search index (build-actor-index.mjs).
+        normalized_name: binding.normalized_name?.value.replace(/ \((Roman )?emperor\)$/, ''),
         social_status: binding.social_status?.value,
         deity: binding.deity?.value,
         deity_label: binding.deity_label?.value,

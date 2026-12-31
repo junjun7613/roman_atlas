@@ -108,7 +108,7 @@ export default function InscriptionNetwork({
             color: { background: '#3498db', border: '#2980b9' },
             font: { size: 12 },
             group: 'person',
-            data: { type: 'person', label: label, uri: personId }
+            data: { type: 'person', label: label, uri: personId, fullName: row.person_label }
           })
           nodeMap.set(personId, true)
 
@@ -414,6 +414,11 @@ export default function InscriptionNetwork({
 
     if (node.data) {
       html += `<dt class="font-bold text-[#34495e] mt-1">URI</dt><dd class="ml-3 text-[#555] text-[11px] break-all">${node.data.uri || node.id}</dd>`
+
+      // Persons shown by their usual name: the name with all titles as on the stone
+      if (node.data.fullName && node.data.fullName !== node.label) {
+        html += `<dt class="font-bold text-[#34495e] mt-1">Full name</dt><dd class="ml-3 text-[#555]">${node.data.fullName}</dd>`
+      }
 
       // Career node details
       if (node.data.type === 'career') {
