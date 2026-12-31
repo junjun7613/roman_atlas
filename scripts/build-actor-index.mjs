@@ -132,7 +132,7 @@ async function latestRuns() {
 }
 
 // All resources of one class as edcsId -> [{ uri, <property>: [values] }],
-// limited to the chosen run and to versions not revised within it.
+// limited to the chosen run and to versions not revised or withdrawn within it.
 async function resources(type, properties, latest, revised) {
   const bindings = await select(`
     SELECT ?g ?s ?p ?o WHERE {
@@ -198,13 +198,14 @@ const compact = (o) =>
     Object.entries(o).filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && v.length === 0)),
   );
 
-function interpretation(persons, careers, benefactions, objects, relationships, communities, assessed) {
+function interpretation(persons, deities, careers, benefactions, objects, relationships, communities, assessed) {
   const nameOf = new Map();
   for (const p of persons) nameOf.set(p.uri, p.surfaceForm?.[0] || p.personName?.[0] || "?");
+  for (const d of deities) nameOf.set(d.uri, d.normalizedForm?.[0] || d.surfaceForm?.[0] || "?");
   for (const c of communities) nameOf.set(c.uri, c.normalizedForm?.[0] || c.surfaceForm?.[0] || "?");
 
   // Actors 0..n-1 are the persons, in the order of the row's `persons` labels.
-  // Groups (or an unstated agent) follow and carry their own `name`.
+  // Groups and gods (or an unstated agent) follow and carry their own `name`.
   const actors = new Map();
   for (const p of persons) {
     actors.set(p.uri, {
@@ -315,9 +316,12 @@ function interpretation(persons, careers, benefactions, objects, relationships, 
     relationshipRoles: uniqSorted(relationships.map((r) => r.relationshipProperty?.[0])),
     communityTypes: uniqSorted(communities.map((c) => c.communityType?.[0])),
     ageAtDeath: persons.map((p) => num(p.ageAtDeath?.[0])).filter((n) => n != null),
-    divinityTypes: uniqSorted(
-      persons.filter((p) => p.isDivinity?.[0] === "true").map((p) => p.divinityType?.[0]),
-    ),
+    // Gods come in two forms until the migration is complete: DeityReference
+    // (new) and persons marked isDivinity (old; deified emperors stay so).
+    divinityTypes: uniqSorted([
+      ...deities.map((d) => d.normalizedForm?.[0] || d.surfaceForm?.[0]),
+      ...persons.filter((p) => p.isDivinity?.[0] === "true").map((p) => p.divinityType?.[0]),
+    ]),
     benefactionCosts: benefactions
       .map((b) => ({ type: b.benefactionType?.[0], cost: num(b.costNumeric?.[0]) }))
       .filter((b) => b.cost != null),
@@ -374,7 +378,10 @@ async function main() {
 
   const [latest, revisions, assessed] = await Promise.all([
     latestRuns(),
-    select(`SELECT ?g ?old WHERE { GRAPH ?g { ?new prov:wasRevisionOf ?old } }`),
+    // Replaced by a newer version, or withdrawn without one.
+    select(`SELECT ?g ?old WHERE {
+      GRAPH ?g { { ?new prov:wasRevisionOf ?old } UNION { ?old prov:wasInvalidatedBy ?act } }
+    }`),
     assessments(),
   ]);
   const revised = new Set(revisions.map((b) => `${b.g.value} ${b.old.value}`));
@@ -397,11 +404,12 @@ async function main() {
     ]),
     load("BenefactionObjectStatement", ["epig:objectType", "epig:objectSubtype"]),
   ]);
-  const [relationships, communities] = await Promise.all([
+  const [relationships, communities, deities] = await Promise.all([
     load("RelationshipStatement", [
       "epig:source", "epig:target", "epig:relationshipType", "epig:relationshipProperty",
     ]),
     load("CommunityReference", ["intr:surfaceForm", "intr:normalizedForm", "epig:communityType"]),
+    load("DeityReference", ["intr:surfaceForm", "intr:normalizedForm"]),
   ]);
   const objects = new Map(
     [...objectStatements.values()].flat().map((o) => [o.uri, objectTypesOf(o)]),
@@ -424,7 +432,7 @@ async function main() {
       return {
         ...kept,
         ...interpretation(
-          of(persons), of(careers), of(benefactions), objects, of(relationships), of(communities), assessed,
+          of(persons), of(deities), of(careers), of(benefactions), objects, of(relationships), of(communities), assessed,
         ),
         assessment: assessed.get(`https://epigratlas.com/inscription/${row.id}`),
       };

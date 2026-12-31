@@ -43,6 +43,8 @@ export interface InscriptionNetworkData {
   person_label?: string
   normalized_name?: string
   social_status?: string
+  deity?: string
+  deity_label?: string
   community?: string
   community_label?: string
   relationship?: string
@@ -814,6 +816,10 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
   //   PersonReference <.../entityref/EDCS-ID/person/N> ; intr:surfaceForm
   //                   (spelling on the stone) / rdfs:label (readable form, only when
   //                   it differs) / epig:socialStatus (all direct literals)
+  //   DeityReference  <.../entityref/EDCS-ID/deity/N> ; intr:surfaceForm /
+  //                   intr:normalizedForm. Gods that were recorded as persons
+  //                   (epig:isDivinity true) move to this class step by step, so
+  //                   both forms occur; a moved god has no PersonReference left.
   //   CareerStatement       epig:subject ?person ; epig:position*/order
   //   BenefactionStatement  epig:agent ?person ; epig:benefactionType/objectText/objectType
   //   RelationshipStatement epig:source/epig:target ?person ; epig:relationshipType/Property
@@ -872,6 +878,8 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
         ?person_label
         ?normalized_name
         ?social_status
+        ?deity
+        ?deity_label
         ?community
         ?community_label
         ?relationship
@@ -935,6 +943,14 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
             }
         }
         UNION {
+            GRAPH ?latest {
+                ?deity a epig:DeityReference .
+                OPTIONAL { ?deity intr:surfaceForm ?deity_form . }
+                OPTIONAL { ?deity intr:normalizedForm ?deity_name . }
+                BIND(COALESCE(?deity_name, ?deity_form) AS ?deity_label)
+            }
+        }
+        UNION {
             # Skip versions revised within the latest graph (see VERSIONING above).
             FILTER NOT EXISTS { GRAPH ?latest { ?newer prov:wasRevisionOf ?career_position } }
             GRAPH ?latest {
@@ -968,6 +984,8 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
         UNION {
             # Skip versions revised within the latest graph (see VERSIONING above).
             FILTER NOT EXISTS { GRAPH ?latest { ?newer prov:wasRevisionOf ?relationship } }
+            # Withdrawn without a newer version (e.g. the reverse duplicate of a dedication).
+            FILTER NOT EXISTS { GRAPH ?latest { ?relationship prov:wasInvalidatedBy ?withdrawal } }
             GRAPH ?latest {
                 ?relationship a epig:RelationshipStatement ;
                               epig:source ?rel_source ;
@@ -1016,6 +1034,8 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
         person_label: binding.person_label?.value,
         normalized_name: binding.normalized_name?.value,
         social_status: binding.social_status?.value,
+        deity: binding.deity?.value,
+        deity_label: binding.deity_label?.value,
         community: binding.community?.value,
         community_label: binding.community_label?.value,
         relationship: binding.relationship?.value,
@@ -1063,7 +1083,7 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
 //   - other runs: the same URI in another `claude/{date}` graph
 //   - versions:   .../0_v0 → 0_v1 → … (prov:wasRevisionOf), each stamped with
 //                 the act that produced it (prov:wasGeneratedBy)
-// PersonReference / CommunityReference have no _vN versions — only the per-run
+// PersonReference / DeityReference / CommunityReference have no _vN versions — only the per-run
 // values. (In-run enrich overwrites of person attributes aren't kept in RDF.)
 // ---------------------------------------------------------------------------
 
@@ -1134,7 +1154,10 @@ export async function queryEntityHistory(edcsId: string, uri: string): Promise<E
       VALUES ?s { ${candidates} }
       GRAPH ?g {
         ?s ?p ?o .
-        OPTIONAL { ?o a epig:PersonReference ; intr:surfaceForm ?oLabel . }
+        OPTIONAL {
+          VALUES ?oType { epig:PersonReference epig:DeityReference }
+          ?o a ?oType ; intr:surfaceForm ?oLabel .
+        }
       }
       OPTIONAL {
         GRAPH ?g { ?s prov:wasGeneratedBy ?act . }

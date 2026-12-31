@@ -110,6 +110,7 @@ export default function NetworkDialog({
     for (const d of networkData) {
       for (const uri of [
         d.person,
+        d.deity,
         d.career_position,
         d.benefaction,
         d.community,

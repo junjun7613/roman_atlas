@@ -202,6 +202,30 @@ export default function InscriptionNetwork({
         }
       }
 
+      // Deity nodes
+      if (row.deity && !nodeMap.has(row.deity)) {
+        const deityLabel = row.deity_label || row.deity.split('/').pop() || ''
+        nodes.push({
+          id: row.deity,
+          label: deityLabel,
+          shape: 'star',
+          color: { background: '#f1c40f', border: '#b7950b' },
+          font: { size: 12 },
+          group: 'deity',
+          data: { type: 'deity', label: deityLabel, uri: row.deity }
+        })
+        nodeMap.set(row.deity, true)
+
+        addEdge({
+          from: inscriptionId,
+          to: row.deity,
+          label: 'mentions',
+          arrows: 'to',
+          color: { color: '#95a5a6' },
+          font: { size: 10 }
+        })
+      }
+
       // Community nodes
       if (row.community) {
         const commId = row.community
