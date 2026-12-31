@@ -96,6 +96,9 @@ export type IndexRow = {
   itemAssessments?: Partial<
     Record<ExtractedField, Record<number, AssessmentStatus>>
   >;
+  // Fields of single items whose value was entered by a person, whatever the
+  // item's status; ["*"] when that is the whole item. See CorrectionPill.
+  itemCorrections?: Partial<Record<ExtractedField, Record<number, string[]>>>;
   // External-database deep-links (EDCS, SIRAR, …) baked into the index from the
   // SPARQL endpoint. Absent on rows with no links and on older indexes.
   externalLinks?: ExternalLinkRow[];

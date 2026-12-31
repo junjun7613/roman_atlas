@@ -208,6 +208,103 @@ const compact = (o) =>
     Object.entries(o).filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && v.length === 0)),
   );
 
+// uri -> fields whose current value was entered by a person, for persons,
+// communities and statements. The assessment status cannot show these: it is
+// that of the least checked field, so one corrected field leaves an item
+// "unassessed". Fields are JSON names ("age_at_death") for persons and
+// communities, whose replaced values are kept in the history graph, and
+// property names ("objectText") for statements, which are versioned as a whole.
+// "*" stands for the whole item: added by a person, or no field recorded.
+const MANUAL = `GRAPH <https://epigratlas.com/graph/provenance> { ?act epig:activityType "manual_edit" }`;
+async function corrections(latest) {
+  const [influenced, history, versions] = await Promise.all([
+    select(`SELECT ?g ?s ?act ?p WHERE {
+      ${MANUAL}
+      VALUES ?p { prov:wasInfluencedBy prov:wasGeneratedBy }
+      GRAPH ?g { ?s ?p ?act }
+      FILTER(CONTAINS(STR(?s), "/entityref/"))
+    }`),
+    select(`SELECT ?entity ?old ?by WHERE {
+      { SELECT DISTINCT ?entity WHERE {
+        ${MANUAL} GRAPH ?h { ?x prov:wasInvalidatedBy ?act ; prov:specializationOf ?entity }
+      } }
+      GRAPH ?g { ?old prov:specializationOf ?entity ; prov:wasInvalidatedBy ?by }
+    }`),
+    // Every version of each statement that has one made by a person; for an
+    // object of a benefaction (…/0_v1/object/2) ?part is its own node.
+    select(`SELECT DISTINCT ?g ?v ?part ?p ?o ?by WHERE {
+      { SELECT DISTINCT ?g ?s WHERE {
+        ${MANUAL} GRAPH ?g { ?s prov:wasGeneratedBy ?act }
+        FILTER(CONTAINS(STR(?s), "/mk/"))
+      } }
+      GRAPH ?g {
+        ?s (prov:wasRevisionOf|^prov:wasRevisionOf)* ?v .
+        ?v prov:wasGeneratedBy ?by ; epig:hasObjectStatement? ?part .
+        ?part ?p ?o
+      }
+      FILTER(STRSTARTS(STR(?p), STR(epig:)) && ?p != epig:hasObjectStatement
+             && ?p != epig:objectCategorySource && ?p != epig:positionCanonicalSource)
+    }`),
+  ]);
+  const manual = new Set(
+    (await select(`SELECT ?act WHERE { ${MANUAL} }`)).map((b) => b.act.value),
+  );
+  const fields = new Map(); // uri -> Set of fields
+  const add = (uri, field) => fields.set(uri, (fields.get(uri) ?? new Set()).add(field));
+
+  // "…/person/0/age_at_death/1": the 2nd replaced value. The current value is
+  // the one that replaced the last of them.
+  const last = new Map();
+  for (const { entity, old, by } of history) {
+    const [, field, n] = old.value.slice(entity.value.length).split("/");
+    const key = `${entity.value} ${field}`;
+    if (!last.has(key) || Number(n) > last.get(key).n) {
+      last.set(key, { n: Number(n), entity: entity.value, field, by: by.value });
+    }
+  }
+  const recorded = new Set(history.map((h) => `${h.entity.value} ${h.by.value}`));
+  for (const { g, s, p, act } of influenced) {
+    if (latest.get(edcsOf(s.value)) !== g.value) continue;
+    if (localName(p.value) === "wasGeneratedBy") add(s.value, "*");
+    else if (!recorded.has(`${s.value} ${act.value}`)) add(s.value, "*");
+    else {
+      for (const l of last.values()) {
+        if (l.entity === s.value && l.by === act.value) add(s.value, l.field);
+      }
+    }
+  }
+
+  const statements = new Map(); // "g …/benefaction/0" -> version number -> { uri, by, values }
+  for (const { g, v, part, p, o, by } of versions) {
+    if (latest.get(edcsOf(v.value)) !== g.value) continue;
+    const [, base, n] = v.value.match(/^(.*)_v(\d+)$/);
+    if (!statements.has(base)) statements.set(base, new Map());
+    const all = statements.get(base);
+    if (!all.has(Number(n))) all.set(Number(n), { uri: v.value, by: by.value, values: {} });
+    const { values } = all.get(Number(n));
+    (values[localName(p.value)] ??= new Set()).add(`${part.value.slice(v.value.length)} ${o.value}`);
+  }
+  const text = (version, field) => [...(version.values[field] ?? [])].sort().join("\n");
+  for (const versionsOf of statements.values()) {
+    const list = [...versionsOf].sort(([a], [b]) => a - b).map(([, version]) => version);
+    const current = list.at(-1);
+    if (manual.has(list[0].by)) add(current.uri, "*");
+    for (let i = 1; i < list.length; i++) {
+      if (!manual.has(list[i].by)) continue;
+      for (const field of new Set([...Object.keys(list[i - 1].values), ...Object.keys(list[i].values)])) {
+        if (
+          text(list[i], field) !== text(list[i - 1], field) &&
+          text(list[i], field) === text(current, field)
+        ) {
+          add(current.uri, field);
+        }
+      }
+    }
+  }
+  console.log(`${fields.size} items corrected by a person`);
+  return new Map([...fields].map(([uri, set]) => [uri, set.has("*") ? ["*"] : [...set].sort()]));
+}
+
 // The name on the stone: rdfs:label is its readable form, given only when it
 // differs from the spelling (intr:surfaceForm).
 const fullName = (p) => p.label?.[0] || p.surfaceForm?.[0];
@@ -229,7 +326,7 @@ function statusOf(statement) {
   return { base, full: rank ? `${base}-${rank}` : base };
 }
 
-function interpretation(persons, statuses, deities, careers, benefactions, objects, relationships, communities, assessed) {
+function interpretation(persons, statuses, deities, careers, benefactions, objects, relationships, communities, assessed, corrected) {
   const nameOf = new Map();
   for (const p of persons) nameOf.set(p.uri, usualName(p) || fullName(p) || "?");
   for (const d of deities) nameOf.set(d.uri, d.normalizedForm?.[0] || d.surfaceForm?.[0] || "?");
@@ -344,22 +441,26 @@ function interpretation(persons, statuses, deities, careers, benefactions, objec
   const positions = all.flatMap((a) => a.positions);
   const gifts = all.flatMap((a) => a.benefactions);
 
-  // Assessments by position in the row's label arrays.
-  const byIndex = (uris) =>
-    Object.fromEntries(
-      uris.map((uri, i) => [i, assessed.get(uri)]).filter(([, a]) => a),
+  // Assessments and corrections by position in the row's label arrays.
+  const byItem = (values) => {
+    const byIndex = (uris) =>
+      Object.fromEntries(
+        uris.map((uri, i) => [i, values.get(uri)]).filter(([, a]) => a),
+      );
+    const items = Object.fromEntries(
+      Object.entries({
+        persons: byIndex(persons.map((p) => p.uri)),
+        careers: byIndex(careerUris),
+        benefactions: byIndex(benefactions.map((b) => b.uri)),
+        relationships: byIndex(relationships.map((r) => r.uri)),
+        communities: byIndex(communities.map((c) => c.uri)),
+      }).filter(([, m]) => Object.keys(m).length > 0),
     );
-  const itemAssessments = Object.fromEntries(
-    Object.entries({
-      persons: byIndex(persons.map((p) => p.uri)),
-      careers: byIndex(careerUris),
-      benefactions: byIndex(benefactions.map((b) => b.uri)),
-      relationships: byIndex(relationships.map((r) => r.uri)),
-      communities: byIndex(communities.map((c) => c.uri)),
-    }).filter(([, m]) => Object.keys(m).length > 0),
-  );
+    return Object.keys(items).length > 0 ? items : undefined;
+  };
   return {
-    itemAssessments: Object.keys(itemAssessments).length > 0 ? itemAssessments : undefined,
+    itemAssessments: byItem(assessed),
+    itemCorrections: byItem(corrected),
     socialStatuses: uniqSorted(all.flatMap((a) => a.statuses ?? [])),
     positionCanonicals: uniqSorted(positions.map((p) => p.canonical)),
     positionAbstracts: uniqSorted(positions.map((p) => p.abstract)),
@@ -438,6 +539,7 @@ async function main() {
     }`),
     assessments(),
   ]);
+  const corrected = await corrections(latest);
   const revised = new Set(revisions.map((b) => `${b.g.value} ${b.old.value}`));
   const load = (type, properties) => resources(type, properties, latest, revised);
 
@@ -492,7 +594,7 @@ async function main() {
       return {
         ...kept,
         ...interpretation(
-          of(persons), statuses, of(deities), of(careers), of(benefactions), objects, of(relationships), of(communities), assessed,
+          of(persons), statuses, of(deities), of(careers), of(benefactions), objects, of(relationships), of(communities), assessed, corrected,
         ),
         assessment: assessed.get(`https://epigratlas.com/inscription/${row.id}`),
       };

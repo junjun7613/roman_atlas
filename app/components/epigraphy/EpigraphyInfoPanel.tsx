@@ -7,7 +7,7 @@ import { useEditorUrl } from "@/app/lib/editor";
 import { RAG_ENABLED } from "@/app/lib/featureFlags";
 import { computeStats } from "@/app/lib/epigraphy/local-stats";
 import EpigraphyStatsView from "./EpigraphyStatsView";
-import { AssessmentPills } from "./AssessmentBadge";
+import { AssessmentPills, CorrectionPill } from "./AssessmentBadge";
 import EpigraphyRagPanel from "./EpigraphyRagPanel";
 import {
   queryAssessment,
@@ -468,11 +468,12 @@ export default function EpigraphyInfoPanel({
                   items={selectedRow.persons}
                   notes={selectedRow.actors.map((a) => a.fullName)}
                   assessments={selectedRow.itemAssessments?.persons}
+                  corrections={selectedRow.itemCorrections?.persons}
                 />
-                <ListBlock title="Career" items={selectedRow.careers} assessments={selectedRow.itemAssessments?.careers} />
-                <ListBlock title="Benefactions" items={selectedRow.benefactions} assessments={selectedRow.itemAssessments?.benefactions} />
-                <ListBlock title="Relationships" items={selectedRow.relationships} assessments={selectedRow.itemAssessments?.relationships} />
-                <ListBlock title="Communities" items={selectedRow.communities} assessments={selectedRow.itemAssessments?.communities} />
+                <ListBlock title="Career" items={selectedRow.careers} assessments={selectedRow.itemAssessments?.careers} corrections={selectedRow.itemCorrections?.careers} />
+                <ListBlock title="Benefactions" items={selectedRow.benefactions} assessments={selectedRow.itemAssessments?.benefactions} corrections={selectedRow.itemCorrections?.benefactions} />
+                <ListBlock title="Relationships" items={selectedRow.relationships} assessments={selectedRow.itemAssessments?.relationships} corrections={selectedRow.itemCorrections?.relationships} />
+                <ListBlock title="Communities" items={selectedRow.communities} assessments={selectedRow.itemAssessments?.communities} corrections={selectedRow.itemCorrections?.communities} />
                 {/* Deities are an element of the inscription independent of the
                     person list (deity names are not folded into person names). */}
                 <ListBlock title="Deities" items={selectedRow.divinityTypes ?? []} />
@@ -792,6 +793,7 @@ function ListBlock({
   items,
   notes,
   assessments,
+  corrections,
 }: {
   title: string;
   items: string[];
@@ -799,11 +801,13 @@ function ListBlock({
   notes?: (string | undefined)[];
   // By index in `items`; items without an entry are unassessed.
   assessments?: Record<number, AssessmentStatus>;
+  // By index in `items`: the fields a person corrected.
+  corrections?: Record<number, string[]>;
 }) {
   if (!items || items.length === 0) return null;
   return (
     // Start open when there are badges to see.
-    <details className="text-sm" open={!!assessments}>
+    <details className="text-sm" open={!!assessments || !!corrections}>
       <summary className="cursor-pointer font-medium">
         {title} <span className="text-xs text-muted-foreground">({items.length})</span>
       </summary>
@@ -811,7 +815,8 @@ function ListBlock({
         {items.map((it, i) => (
           <li key={i} className="break-words">
             {it}{" "}
-            {assessments?.[i] && <AssessmentPills status={assessments[i]} />}
+            {assessments?.[i] && <AssessmentPills status={assessments[i]} />}{" "}
+            {corrections?.[i] && <CorrectionPill fields={corrections[i]} />}
             {notes?.[i] && (
               <div className="text-muted-foreground">{notes[i]}</div>
             )}

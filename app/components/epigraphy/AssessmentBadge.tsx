@@ -163,6 +163,76 @@ export function AssessmentPills({ status }: { status: AssessmentStatus }) {
   );
 }
 
+// Japanese labels of epig_ontology.ttl, shortened. JSON names are used for
+// persons and communities, property names for statements (corrections() in
+// scripts/build-actor-index.mjs).
+const FIELD: Record<string, string> = {
+  person_name: "人名",
+  person_name_readable: "人名（読み下し）",
+  person_name_normalized: "人名（正規化）",
+  person_name_link: "Wikidata",
+  praenomen: "プラエノーメン",
+  nomen: "ノーメン",
+  cognomen: "コグノーメン",
+  gender: "性別",
+  gender_evidence: "性別の根拠",
+  ethnicity: "民族",
+  ethnicity_evidence: "民族の根拠",
+  social_statuses: "社会的身分",
+  age_at_death: "没年齢",
+  age_at_death_evidence: "没年齢の根拠",
+  divinity: "神格",
+  divinity_type: "神格タイプ",
+  community_name: "共同体名",
+  community_name_normalized: "共同体名（正規化）",
+  community_type: "共同体種別",
+  evidence: "根拠テキスト",
+  subject: "人物",
+  order: "順序",
+  positionText: "役職名",
+  positionNormalized: "役職名（正規化）",
+  positionAbstract: "役職（抽象化）",
+  positionCanonical: "官職（統制語彙）",
+  positionTier: "官職の序列",
+  positionType: "役職種別",
+  positionDescription: "役職の説明",
+  victoryTitle: "勝利称号の対象",
+  agent: "恵与の主体",
+  recipient: "受益者",
+  benefactionType: "恵与の種別",
+  benefactionText: "根拠テキスト",
+  objectText: "対象物",
+  objectType: "対象物（抽出時の種別）",
+  objectCategory: "対象物の分類",
+  objectSubtype: "対象物の下位分類",
+  costOriginalText: "費用",
+  costNumeric: "費用（数値）",
+  costUnit: "費用の単位",
+  source: "関係の起点",
+  target: "関係の相手",
+  relationshipType: "関係の種別",
+  relationshipProperty: "関係の内容",
+};
+
+// What a person corrected in one item. Separate from the status, which stays
+// "unassessed" until every field of the item has been checked.
+export function CorrectionPill({ fields }: { fields: string[] }) {
+  const names = fields.filter((f) => f !== "*").map((f) => FIELD[f] ?? f);
+  return (
+    <span
+      className={`${pill} ${STATUS.human_corrected.className} !whitespace-normal`}
+      title={
+        names.length > 0
+          ? `人が校訂した項目: ${names.join("、")}。ほかの項目を確認したことを意味しない。`
+          : "人の校訂で加えた、または直したもの。"
+      }
+    >
+      {STATUS.human_corrected.label}
+      {names.length > 0 && `: ${names.join("、")}`}
+    </span>
+  );
+}
+
 // The same as plain text, for exports. No status means unassessed.
 export function assessmentText(status?: AssessmentStatus): string {
   const s = status ?? { status: "unassessed" };
