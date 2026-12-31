@@ -36,6 +36,7 @@ const PREFIXES = `
   PREFIX epig: <${EPIG}>
   PREFIX intr: <${INTR}>
   PREFIX prov: <http://www.w3.org/ns/prov#>
+  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 `;
 
 // The bulk queries return tens of MB and the server sometimes drops the
@@ -200,7 +201,9 @@ const compact = (o) =>
 
 function interpretation(persons, deities, careers, benefactions, objects, relationships, communities, assessed) {
   const nameOf = new Map();
-  for (const p of persons) nameOf.set(p.uri, p.surfaceForm?.[0] || p.personName?.[0] || "?");
+  // rdfs:label is the readable name, given only when it differs from the
+  // spelling on the stone (intr:surfaceForm).
+  for (const p of persons) nameOf.set(p.uri, p.label?.[0] || p.surfaceForm?.[0] || "?");
   for (const d of deities) nameOf.set(d.uri, d.normalizedForm?.[0] || d.surfaceForm?.[0] || "?");
   for (const c of communities) nameOf.set(c.uri, c.normalizedForm?.[0] || c.surfaceForm?.[0] || "?");
 
@@ -389,7 +392,7 @@ async function main() {
 
   const [persons, careers] = await Promise.all([
     load("PersonReference", [
-      "intr:surfaceForm", "epig:personName", "epig:nomen", "epig:cognomen",
+      "rdfs:label", "intr:surfaceForm", "epig:nomen", "epig:cognomen",
       "epig:socialStatus", "epig:ageAtDeath", "epig:isDivinity", "epig:divinityType",
     ]),
     load("CareerStatement", [

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T05:08:10.996Z",
+  "generatedAt": "2026-12-31T05:04:13.255Z",
   "count": 51941,
   "chunkCount": 6,
   "facets": {
@@ -15177,6 +15177,7 @@
       "Adonai",
       "Adonibaal",
       "Adonis",
+      "Aenon",
       "Aequitas",
       "Aesculapius",
       "Aeterna",
@@ -15210,6 +15211,7 @@
       "Aphrodite",
       "Apis",
       "Apollo",
+      "Apona",
       "Arabia",
       "Araeo",
       "Arbor",
@@ -15232,12 +15234,12 @@
       "Aurelianus",
       "Aurelius Antoninus",
       "Baal",
-      "Bacacis",
       "Bacax",
       "Bacchus",
+      "Baitmo Arbitto",
+      "Balamon",
       "Balcaranensis",
-      "Baldir",
-      "Baliddiri",
+      "Baliddir",
       "Bandua",
       "Baricus",
       "Bassaris",
@@ -15252,6 +15254,7 @@
       "Bibirixi",
       "Bona",
       "Bona Dea",
+      "Bonchor",
       "Bonitas",
       "Bono Deo",
       "Bonus",
@@ -15263,20 +15266,25 @@
       "Caca",
       "Caelestis",
       "Caelestius",
-      "Caelus Mater",
+      "Caelum",
       "Calliope",
       "Caritas",
       "Caro",
       "Carthago",
       "Carus",
       "Castor",
+      "Castores",
       "Celsus",
       "Cerberus",
+      "Cereres",
       "Ceres",
       "Cervia",
+      "Chalimaca",
+      "Chaos",
       "Christian Trinity or Saints",
       "Christos",
       "Christus",
+      "Cillenus",
       "Cinbeu",
       "Cisauna Tepona",
       "Claudius",
@@ -15299,6 +15307,7 @@
       "Cuigeu",
       "Cupido",
       "Cybele",
+      "Damion",
       "Daniel",
       "dea",
       "Dea",
@@ -15318,12 +15327,20 @@
       "Deusonius",
       "Di",
       "Di Aquatici",
+      "Di Augusti",
       "Di Campestres",
+      "Di Consentes",
+      "Di Conservatores",
+      "Di Lepcis Magnae",
       "Di Manes",
+      "Di Mauri",
       "Di Parentes",
+      "Di Patrii",
+      "Di Salutares",
       "Di/Dei",
       "Diana",
       "Diarunco",
+      "Dies",
       "Dii",
       "Dii Augusti",
       "Dio",
@@ -15340,6 +15357,9 @@
       "Dominus (Christian God)",
       "Dominus omnipotens",
       "Dominus Sanctus",
+      "Domnae",
+      "Domus",
+      "Domus divina",
       "Donatus",
       "Draco",
       "Dryades",
@@ -15354,6 +15374,7 @@
       "Eventus",
       "Fanum",
       "Fata",
+      "Fatum",
       "Fatum/Fata",
       "Fauna",
       "Faunus",
@@ -15371,7 +15392,8 @@
       "Fortuna Omnium",
       "Fortuna Primigenia",
       "Frugifer",
-      "Frugifera",
+      "Frugiferus",
+      "Fudina",
       "Gabiedio",
       "Gabriel",
       "Genius",
@@ -15379,6 +15401,7 @@
       "Gordiani",
       "Gordianus",
       "Gorit",
+      "Gradivus",
       "Gratulator",
       "Gureus",
       "Hadrianus",
@@ -15396,20 +15419,26 @@
       "Homerus",
       "Honor",
       "Honos",
+      "Hora",
       "Hygia",
+      "Hymenaeus",
       "Iaguara",
       "Ianuarius",
       "Ianus",
       "Iao",
+      "Iarhibol",
       "Iaso",
+      "Iesdan",
       "Iesus",
       "Iesus Christos",
       "Iesus Christus",
-      "Ifru",
+      "Ifrus",
+      "Indulgentia",
       "Ino",
       "Instantia",
       "Invidia",
       "Invidus",
+      "Iocolon",
       "Ira",
       "Isarbosa",
       "Isgunte",
@@ -15420,16 +15449,17 @@
       "Iulia Domna",
       "Iulianus",
       "Iulius",
+      "Iuna",
       "Iuniores",
       "Iuno",
-      "Iuno Caelestis",
       "Iuppiter",
-      "Iuppiter Dolichenus",
       "Iuppiter Heliopolitanus",
       "Iuppiter Optimus Maximus",
       "Iuppiter-Serapis",
       "Iuvenis",
       "Iuventas",
+      "Iuventus",
+      "Karthago",
       "Kotys",
       "Kyrios",
       "Kyrios/Christos",
@@ -15446,12 +15476,17 @@
       "Libera",
       "Liberalitas",
       "Liberta",
+      "Libertas",
+      "Lilleus",
       "Lucifera",
+      "Lucina",
       "Luna",
       "Lupercus",
+      "Lyaeus",
       "M[---]",
+      "Macurgus",
+      "Macurta",
       "Magifa",
-      "Magna Mater",
       "Magnus Antoninus",
       "Magnus Antoninus Pius",
       "Maia",
@@ -15461,7 +15496,7 @@
       "Mamers",
       "Manes",
       "Maponus",
-      "Maragzus",
+      "Maragzu",
       "Marciana",
       "Marcus",
       "Marcus Antoninus",
@@ -15477,8 +15512,13 @@
       "Mars",
       "Martialis",
       "Martyres",
+      "Masiddica",
+      "Masiden",
       "Mater",
+      "Mater Magna",
       "Mater/Magna Mater",
+      "Mathamodes",
+      "Matila",
       "Matronae",
       "Matunae",
       "Maximianus",
@@ -15487,17 +15527,21 @@
       "Melamphakos",
       "Memoria",
       "Men",
+      "Mens",
       "Mercurius",
       "Meter",
       "Michael",
       "Mies",
       "Minerva",
+      "Mithra",
       "Mithras",
       "Mitra",
+      "Moirae",
       "Molo",
       "Monna",
       "Mons",
       "Montius",
+      "Motmanius",
       "Muniai",
       "Musa",
       "Mustis",
@@ -15514,7 +15558,6 @@
       "Nike",
       "Nodius",
       "Numen",
-      "Numen Augusti",
       "Numen/Numina",
       "Nutrici Frugifero",
       "Nutrix",
@@ -15528,12 +15571,13 @@
       "Omnis",
       "Ops",
       "Optimus Maximus",
+      "Orchus",
       "Orcus",
       "Osiris",
       "Pallas",
       "Pan",
       "Pancras",
-      "Pantheos",
+      "Pantheus",
       "Parca",
       "Parcae",
       "Parthicus",
@@ -15552,16 +15596,17 @@
       "Pius Severus",
       "Plotina",
       "Pluto",
-      "Pluto-Sarapis",
       "Pollux",
       "Pontus",
       "Portisculus",
       "Portunus",
+      "Priapus",
       "Princeps",
       "Probus",
       "Proserpina",
       "Providentia",
       "Pudicitia",
+      "Puer",
       "Quintasis",
       "Quirinus",
       "Rata",
@@ -15591,6 +15636,7 @@
       "Saturnus",
       "Scamander",
       "Secunda",
+      "Securitas",
       "Segatus",
       "Segesta",
       "Semeseilam",
@@ -15605,7 +15651,6 @@
       "Sobarenus",
       "Sol",
       "Sol Invictus",
-      "Sol Invictus Mithras",
       "Sol Oriens",
       "Somnus",
       "Soter",
@@ -15617,8 +15662,10 @@
       "Stercus",
       "Stercutus",
       "Subdialis",
+      "Suggan",
       "Tatius",
       "Tellus",
+      "Temis",
       "Tempora",
       "Terra",
       "Testimonium",
@@ -15628,14 +15675,17 @@
       "Theos Neos",
       "Theotokos",
       "Theoксēr",
+      "Thililua",
       "Tibisis",
       "Tid(d)itanus",
       "Titus",
       "Tixis",
+      "Torchobol",
       "Traianus",
       "Trutom",
       "Tunada",
       "Turan",
+      "Tutela",
       "Tutus",
       "Tyche",
       "Ucuetis/Ucuetes",
@@ -15649,8 +15699,14 @@
       "unknown deity",
       "unknown goddess",
       "Urania",
+      "Uranus",
       "Ursula",
       "Vacuna",
+      "Vacurtum",
+      "Vanammon",
+      "Varsis",
+      "Varsissima",
+      "Venti",
       "Venus",
       "Verus",
       "Vespasianus",
@@ -15659,6 +15715,7 @@
       "Victor",
       "Victoria",
       "Videvs",
+      "Vihina",
       "Virtus",
       "Vis",
       "Vita",
@@ -15826,14 +15883,14 @@
         "count": 167
       },
       {
-        "key": "aelia",
-        "display": "Aelia",
-        "count": 161
-      },
-      {
         "key": "marius",
         "display": "Marius",
         "count": 161
+      },
+      {
+        "key": "aelia",
+        "display": "Aelia",
+        "count": 160
       },
       {
         "key": "caelius",
@@ -21412,7 +21469,7 @@
       },
       {
         "key": "co",
-        "display": "Co[---]",
+        "display": "Co(---)",
         "count": 2
       },
       {
@@ -22867,7 +22924,7 @@
       },
       {
         "key": "terius",
-        "display": "Terius",
+        "display": "Ter[---]ius",
         "count": 2
       },
       {
@@ -30271,11 +30328,6 @@
         "count": 1
       },
       {
-        "key": "montius",
-        "display": "Montius",
-        "count": 1
-      },
-      {
         "key": "morassina",
         "display": "Morassina",
         "count": 1
@@ -35215,7 +35267,7 @@
       {
         "key": "victoria",
         "display": "Victoria",
-        "count": 474
+        "count": 473
       },
       {
         "key": "hadrianus",
@@ -35433,11 +35485,6 @@
         "count": 130
       },
       {
-        "key": "silvanus",
-        "display": "Silvanus",
-        "count": 130
-      },
-      {
         "key": "valens",
         "display": "Valens",
         "count": 129
@@ -35445,6 +35492,11 @@
       {
         "key": "iustus",
         "display": "Iustus",
+        "count": 126
+      },
+      {
+        "key": "silvanus",
+        "display": "Silvanus",
         "count": 126
       },
       {
@@ -36328,11 +36380,6 @@
         "count": 28
       },
       {
-        "key": "draco",
-        "display": "Draco",
-        "count": 28
-      },
-      {
         "key": "felicio",
         "display": "Felicio",
         "count": 28
@@ -36423,6 +36470,11 @@
         "count": 26
       },
       {
+        "key": "draco",
+        "display": "Draco",
+        "count": 26
+      },
+      {
         "key": "laeta",
         "display": "Laeta",
         "count": 26
@@ -36435,11 +36487,6 @@
       {
         "key": "marcia",
         "display": "Marcia",
-        "count": 26
-      },
-      {
-        "key": "saturnus",
-        "display": "Saturnus",
         "count": 26
       },
       {
@@ -36703,6 +36750,11 @@
         "count": 22
       },
       {
+        "key": "saturnus",
+        "display": "Saturnus",
+        "count": 22
+      },
+      {
         "key": "tacitus",
         "display": "Tacitus",
         "count": 22
@@ -36730,11 +36782,6 @@
       {
         "key": "germanicus",
         "display": "Germanicus",
-        "count": 21
-      },
-      {
-        "key": "mercurius",
-        "display": "Mercurius",
         "count": 21
       },
       {
@@ -36790,6 +36837,11 @@
       {
         "key": "lucanus",
         "display": "Lucanus",
+        "count": 20
+      },
+      {
+        "key": "mercurius",
+        "display": "Mercurius",
         "count": 20
       },
       {
@@ -37763,11 +37815,6 @@
         "count": 11
       },
       {
-        "key": "eros",
-        "display": "Eros",
-        "count": 11
-      },
-      {
         "key": "f",
         "display": "F.",
         "count": 11
@@ -37953,6 +38000,11 @@
         "count": 10
       },
       {
+        "key": "eros",
+        "display": "Eros",
+        "count": 10
+      },
+      {
         "key": "eumachus",
         "display": "Eumachus",
         "count": 10
@@ -38003,11 +38055,6 @@
         "count": 10
       },
       {
-        "key": "hygia",
-        "display": "Hygia",
-        "count": 10
-      },
-      {
         "key": "irene",
         "display": "Irene",
         "count": 10
@@ -38020,11 +38067,6 @@
       {
         "key": "latro",
         "display": "Latro",
-        "count": 10
-      },
-      {
-        "key": "libera",
-        "display": "Libera",
         "count": 10
       },
       {
@@ -38168,11 +38210,6 @@
         "count": 9
       },
       {
-        "key": "caelestis",
-        "display": "Caelestis",
-        "count": 9
-      },
-      {
         "key": "camerinus",
         "display": "Camerinus",
         "count": 9
@@ -38248,6 +38285,11 @@
         "count": 9
       },
       {
+        "key": "hygia",
+        "display": "Hygia",
+        "count": 9
+      },
+      {
         "key": "ianuarianus",
         "display": "Ianuarianus",
         "count": 9
@@ -38255,6 +38297,11 @@
       {
         "key": "kalendio",
         "display": "Kalendio",
+        "count": 9
+      },
+      {
+        "key": "libera",
+        "display": "Libera",
         "count": 9
       },
       {
@@ -39555,11 +39602,6 @@
       {
         "key": "largus",
         "display": "Largus",
-        "count": 6
-      },
-      {
-        "key": "liber",
-        "display": "Liber",
         "count": 6
       },
       {
@@ -41333,6 +41375,11 @@
         "count": 4
       },
       {
+        "key": "liber",
+        "display": "Liber",
+        "count": 4
+      },
+      {
         "key": "liberia",
         "display": "Liberia",
         "count": 4
@@ -41570,11 +41617,6 @@
       {
         "key": "pius felix",
         "display": "Pius Felix",
-        "count": 4
-      },
-      {
-        "key": "pluto",
-        "display": "Pluto",
         "count": 4
       },
       {
@@ -42303,6 +42345,11 @@
         "count": 3
       },
       {
+        "key": "caelestis",
+        "display": "Caelestis",
+        "count": 3
+      },
+      {
         "key": "caesita",
         "display": "Caesita",
         "count": 3
@@ -42365,11 +42412,6 @@
       {
         "key": "casius",
         "display": "Casius",
-        "count": 3
-      },
-      {
-        "key": "cassiana",
-        "display": "Cassiana",
         "count": 3
       },
       {
@@ -42570,11 +42612,6 @@
       {
         "key": "cududus",
         "display": "Cududus",
-        "count": 3
-      },
-      {
-        "key": "cupido",
-        "display": "Cupido",
         "count": 3
       },
       {
@@ -43724,7 +43761,7 @@
       },
       {
         "key": "prisc",
-        "display": "Prisc",
+        "display": "Prisc[---]",
         "count": 3
       },
       {
@@ -43889,7 +43926,7 @@
       },
       {
         "key": "ruf",
-        "display": "Ruf[---]",
+        "display": "Ruf[...]",
         "count": 3
       },
       {
@@ -43950,11 +43987,6 @@
       {
         "key": "saturna",
         "display": "Saturna",
-        "count": 3
-      },
-      {
-        "key": "saturni",
-        "display": "Saturni",
         "count": 3
       },
       {
@@ -44034,7 +44066,7 @@
       },
       {
         "key": "sever",
-        "display": "Sever[...]",
+        "display": "Sever[---]",
         "count": 3
       },
       {
@@ -44493,11 +44525,6 @@
         "count": 2
       },
       {
-        "key": "adonis",
-        "display": "Adonis",
-        "count": 2
-      },
-      {
         "key": "aegyptia",
         "display": "Aegyptia",
         "count": 2
@@ -44713,13 +44740,8 @@
         "count": 2
       },
       {
-        "key": "antinous",
-        "display": "Antinous",
-        "count": 2
-      },
-      {
         "key": "antio",
-        "display": "Antio",
+        "display": "Antio[---]",
         "count": 2
       },
       {
@@ -45049,7 +45071,7 @@
       },
       {
         "key": "avia",
-        "display": "Avia",
+        "display": "Avia[---]",
         "count": 2
       },
       {
@@ -45064,17 +45086,12 @@
       },
       {
         "key": "ax",
-        "display": "Ax[---]",
+        "display": "Ax",
         "count": 2
       },
       {
         "key": "ba",
         "display": "Ba[---]",
-        "count": 2
-      },
-      {
-        "key": "bacax",
-        "display": "Bacax",
         "count": 2
       },
       {
@@ -45634,7 +45651,7 @@
       },
       {
         "key": "ciana",
-        "display": "[..]ciana",
+        "display": "C[---]iana",
         "count": 2
       },
       {
@@ -45649,7 +45666,7 @@
       },
       {
         "key": "cila",
-        "display": "Cila",
+        "display": "Ci[---]la",
         "count": 2
       },
       {
@@ -45814,7 +45831,7 @@
       },
       {
         "key": "crescon",
-        "display": "Crescon",
+        "display": "Crescon[",
         "count": 2
       },
       {
@@ -45840,6 +45857,11 @@
       {
         "key": "cuccas",
         "display": "Cuccas",
+        "count": 2
+      },
+      {
+        "key": "cupido",
+        "display": "Cupido",
         "count": 2
       },
       {
@@ -45884,7 +45906,7 @@
       },
       {
         "key": "dati",
-        "display": "Dati[---]",
+        "display": "Dati",
         "count": 2
       },
       {
@@ -46699,7 +46721,7 @@
       },
       {
         "key": "germa",
-        "display": "Germa[---]",
+        "display": "Germa",
         "count": 2
       },
       {
@@ -47144,7 +47166,7 @@
       },
       {
         "key": "iuvencus",
-        "display": "Iuvencus",
+        "display": "Iuvenc[us/a/...]",
         "count": 2
       },
       {
@@ -47179,7 +47201,7 @@
       },
       {
         "key": "lade",
-        "display": "Lade",
+        "display": "Lade[...]",
         "count": 2
       },
       {
@@ -48644,7 +48666,7 @@
       },
       {
         "key": "procul",
-        "display": "Procul",
+        "display": "Procu[l-]",
         "count": 2
       },
       {
@@ -48939,7 +48961,7 @@
       },
       {
         "key": "roman",
-        "display": "Roman[---]",
+        "display": "Roman()",
         "count": 2
       },
       {
@@ -49155,6 +49177,11 @@
       {
         "key": "satula",
         "display": "Satula",
+        "count": 2
+      },
+      {
+        "key": "saturni",
+        "display": "Saturni",
         "count": 2
       },
       {
@@ -49709,7 +49736,7 @@
       },
       {
         "key": "tirit",
-        "display": "Tirit[---]",
+        "display": "Tirit",
         "count": 2
       },
       {
@@ -49749,7 +49776,7 @@
       },
       {
         "key": "trachalus",
-        "display": "Trachalus",
+        "display": "Trachalu[s]",
         "count": 2
       },
       {
@@ -50054,7 +50081,7 @@
       },
       {
         "key": "x",
-        "display": "X(---)",
+        "display": "[---]X",
         "count": 2
       },
       {
@@ -50635,6 +50662,11 @@
       {
         "key": "adnamus",
         "display": "Adnamus",
+        "count": 1
+      },
+      {
+        "key": "adonis",
+        "display": "Adonis",
         "count": 1
       },
       {
@@ -52320,6 +52352,11 @@
       {
         "key": "antinianus",
         "display": "Antinianus",
+        "count": 1
+      },
+      {
+        "key": "antinous",
+        "display": "Antinous",
         "count": 1
       },
       {
@@ -54335,11 +54372,6 @@
       {
         "key": "balda",
         "display": "Balda",
-        "count": 1
-      },
-      {
-        "key": "baldir",
-        "display": "Baldir",
         "count": 1
       },
       {
@@ -57005,6 +57037,11 @@
       {
         "key": "cassia commodilla",
         "display": "Cassia Commodilla",
+        "count": 1
+      },
+      {
+        "key": "cassiana",
+        "display": "Cassiana",
         "count": 1
       },
       {
@@ -62693,11 +62730,6 @@
         "count": 1
       },
       {
-        "key": "extricatianus",
-        "display": "Extricatianus",
-        "count": 1
-      },
-      {
         "key": "extricationo",
         "display": "Extricationo",
         "count": 1
@@ -64700,11 +64732,6 @@
       {
         "key": "fruga",
         "display": "Fruga",
-        "count": 1
-      },
-      {
-        "key": "frugifera",
-        "display": "Frugifera",
         "count": 1
       },
       {
@@ -67635,11 +67662,6 @@
       {
         "key": "iesiiienis",
         "display": "IESIIIENIS",
-        "count": 1
-      },
-      {
-        "key": "ifru",
-        "display": "Ifru",
         "count": 1
       },
       {
@@ -71065,11 +71087,6 @@
       {
         "key": "mapraeron",
         "display": "Mapraeron",
-        "count": 1
-      },
-      {
-        "key": "maragzus",
-        "display": "Maragzus",
         "count": 1
       },
       {
@@ -76828,11 +76845,6 @@
         "count": 1
       },
       {
-        "key": "pater",
-        "display": "Pater",
-        "count": 1
-      },
-      {
         "key": "patercula",
         "display": "Patercula",
         "count": 1
@@ -77890,6 +77902,11 @@
       {
         "key": "plusia",
         "display": "Plusia[---]",
+        "count": 1
+      },
+      {
+        "key": "pluto",
+        "display": "Pluto",
         "count": 1
       },
       {
@@ -83343,11 +83360,6 @@
         "count": 1
       },
       {
-        "key": "silvano",
-        "display": "Silvano",
-        "count": 1
-      },
-      {
         "key": "silvanus ciceronianus",
         "display": "Silvanus Ciceronianus",
         "count": 1
@@ -85340,11 +85352,6 @@
       {
         "key": "tellulus",
         "display": "Tellulus",
-        "count": 1
-      },
-      {
-        "key": "telluris",
-        "display": "Telluris",
         "count": 1
       },
       {
