@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { IndexRow } from "@/app/lib/epigraphy/local-search";
 import { useEditorUrl } from "@/app/lib/editor";
+import { RAG_ENABLED } from "@/app/lib/featureFlags";
 import { computeStats } from "@/app/lib/epigraphy/local-stats";
 import EpigraphyStatsView from "./EpigraphyStatsView";
 import { AssessmentPills } from "./AssessmentBadge";
@@ -279,7 +280,7 @@ export default function EpigraphyInfoPanel({
               ["card", "Details"],
               ["refs", "Literature"],
               ["stats", `Stats (${stats.totalInscriptions})`],
-              ["rag", "AI"],
+              ...(RAG_ENABLED ? [["rag", "AI"]] : []),
             ] as [Section, string][]
           )
             // Details and Literature describe one inscription.
@@ -314,14 +315,16 @@ export default function EpigraphyInfoPanel({
       {/* The RAG panel stays mounted across tab switches so its conversation
           history survives — only an explicit "Clear history" resets it. We
           toggle visibility with CSS instead of unmounting. */}
-      <div className={section === "rag" ? "flex-1 min-h-0" : "hidden"}>
-        <EpigraphyRagPanel
-          edcsIds={edcsIds}
-          selectedEdcsId={selectedEdcsId}
-          selectedPlace={selectedRow?.place ?? null}
-          onInscriptionClick={onSelectInscription}
-        />
-      </div>
+      {RAG_ENABLED && (
+        <div className={section === "rag" ? "flex-1 min-h-0" : "hidden"}>
+          <EpigraphyRagPanel
+            edcsIds={edcsIds}
+            selectedEdcsId={selectedEdcsId}
+            selectedPlace={selectedRow?.place ?? null}
+            onInscriptionClick={onSelectInscription}
+          />
+        </div>
+      )}
 
       <div
         className={

@@ -34,6 +34,7 @@ import {
 } from "@/app/lib/epigraphy/resource-links";
 import { loadLocalIndex } from "@/app/lib/epigraphy/local-index";
 import { EDITOR_SIGN_IN_URL, useEditorUrl } from "@/app/lib/editor";
+import { RAG_ENABLED } from "@/app/lib/featureFlags";
 import { rowsToCsv, downloadCsv } from "@/app/lib/epigraphy/csv";
 
 const EpigraphyMapView = dynamic(
@@ -542,7 +543,7 @@ export default function EpigraphyApp() {
                   : "text-muted-foreground hover:text-foreground")
               }
             >
-              Stats & AI
+              {RAG_ENABLED ? "Stats & AI" : "Stats"}
             </button>
           )}
         </nav>

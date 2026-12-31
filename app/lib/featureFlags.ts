@@ -2,6 +2,9 @@
  * Feature flags for controlling optional features
  */
 
+// Whether to show the AI chat in the epigraphy views. Off on the public site.
+export const RAG_ENABLED = process.env.NEXT_PUBLIC_ENABLE_RAG === 'true'
+
 /**
  * Check if RAG feature is enabled
  * RAG feature is only available in local development environment

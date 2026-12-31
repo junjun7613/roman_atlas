@@ -67,8 +67,6 @@ export default function EpigraphyRagPanel({
   selectedPlace,
   onInscriptionClick,
 }: Props) {
-  const enabled = process.env.NEXT_PUBLIC_ENABLE_RAG === "true";
-
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -179,20 +177,6 @@ export default function EpigraphyRagPanel({
 
   function handleEdcsClick(edcsId: string) {
     onInscriptionClick?.(edcsId);
-  }
-
-  if (!enabled) {
-    return (
-      <div className="h-full flex items-center justify-center p-4">
-        <div className="max-w-sm text-center text-sm text-muted-foreground">
-          <p className="mb-1 font-medium">AI analysis is disabled</p>
-          <p className="text-xs">
-            Set <code>NEXT_PUBLIC_ENABLE_RAG=true</code>{" "}
-            in your local environment to enable it.
-          </p>
-        </div>
-      </div>
-    );
   }
 
   return (
