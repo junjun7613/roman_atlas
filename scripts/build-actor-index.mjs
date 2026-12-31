@@ -199,11 +199,18 @@ const compact = (o) =>
     Object.entries(o).filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && v.length === 0)),
   );
 
+// The name on the stone: rdfs:label is its readable form, given only when it
+// differs from the spelling (intr:surfaceForm).
+const fullName = (p) => p.label?.[0] || p.surfaceForm?.[0];
+
+// The usual name ("Caracalla"), known for emperors and their families, whose
+// full name includes all their titles. "Geta (emperor)" loses the addition
+// because labels already give the social status.
+const usualName = (p) => p.normalizedForm?.[0]?.replace(/ \((Roman )?emperor\)$/, "");
+
 function interpretation(persons, deities, careers, benefactions, objects, relationships, communities, assessed) {
   const nameOf = new Map();
-  // rdfs:label is the readable name, given only when it differs from the
-  // spelling on the stone (intr:surfaceForm).
-  for (const p of persons) nameOf.set(p.uri, p.label?.[0] || p.surfaceForm?.[0] || "?");
+  for (const p of persons) nameOf.set(p.uri, usualName(p) || fullName(p) || "?");
   for (const d of deities) nameOf.set(d.uri, d.normalizedForm?.[0] || d.surfaceForm?.[0] || "?");
   for (const c of communities) nameOf.set(c.uri, c.normalizedForm?.[0] || c.surfaceForm?.[0] || "?");
 
@@ -212,6 +219,7 @@ function interpretation(persons, deities, careers, benefactions, objects, relati
   const actors = new Map();
   for (const p of persons) {
     actors.set(p.uri, {
+      fullName: fullName(p) === nameOf.get(p.uri) ? undefined : fullName(p),
       nomen: normalizeNameKeys(p.nomen?.[0]),
       cognomen: normalizeNameKeys(p.cognomen?.[0]),
       status: p.socialStatus?.[0],
@@ -392,7 +400,7 @@ async function main() {
 
   const [persons, careers] = await Promise.all([
     load("PersonReference", [
-      "rdfs:label", "intr:surfaceForm", "epig:nomen", "epig:cognomen",
+      "rdfs:label", "intr:surfaceForm", "intr:normalizedForm", "epig:nomen", "epig:cognomen",
       "epig:socialStatus", "epig:ageAtDeath", "epig:isDivinity", "epig:divinityType",
     ]),
     load("CareerStatement", [

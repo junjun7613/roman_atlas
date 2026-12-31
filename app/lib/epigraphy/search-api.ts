@@ -146,6 +146,7 @@ export function toResult(r: IndexRow) {
   };
   const actors = r.actors.map((a, i) => ({
     name: name(i),
+    fullName: a.fullName,
     status: a.status,
     positions: a.positions ?? [],
     benefactions: a.benefactions ?? [],

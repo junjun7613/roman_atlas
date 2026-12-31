@@ -460,7 +460,12 @@ export default function EpigraphyInfoPanel({
                   <Stat label="Relations" n={selectedRow.relationships.length} />
                 </div>
 
-                <ListBlock title="Persons" items={selectedRow.persons} assessments={selectedRow.itemAssessments?.persons} />
+                <ListBlock
+                  title="Persons"
+                  items={selectedRow.persons}
+                  notes={selectedRow.actors.map((a) => a.fullName)}
+                  assessments={selectedRow.itemAssessments?.persons}
+                />
                 <ListBlock title="Career" items={selectedRow.careers} assessments={selectedRow.itemAssessments?.careers} />
                 <ListBlock title="Benefactions" items={selectedRow.benefactions} assessments={selectedRow.itemAssessments?.benefactions} />
                 <ListBlock title="Relationships" items={selectedRow.relationships} assessments={selectedRow.itemAssessments?.relationships} />
@@ -782,10 +787,13 @@ function ReferenceBlock({ reference }: { reference: LiteratureReference }) {
 function ListBlock({
   title,
   items,
+  notes,
   assessments,
 }: {
   title: string;
   items: string[];
+  // By index in `items`; shown below the item.
+  notes?: (string | undefined)[];
   // By index in `items`; items without an entry are unassessed.
   assessments?: Record<number, AssessmentStatus>;
 }) {
@@ -801,6 +809,9 @@ function ListBlock({
           <li key={i} className="break-words">
             {it}{" "}
             {assessments?.[i] && <AssessmentPills status={assessments[i]} />}
+            {notes?.[i] && (
+              <div className="text-muted-foreground">{notes[i]}</div>
+            )}
           </li>
         ))}
       </ul>

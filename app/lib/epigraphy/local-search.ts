@@ -28,6 +28,9 @@ export type ActorRelationship = {
 // `IndexRow.persons`; groups follow and carry their own `name`.
 export type Actor = {
   name?: string;
+  // Name with all titles as on the stone, for persons whose label is their usual
+  // name instead ("Caracalla").
+  fullName?: string;
   nomen?: string[];
   cognomen?: string[];
   status?: string;
