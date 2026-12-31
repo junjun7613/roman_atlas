@@ -447,7 +447,21 @@ export default function EpigraphyApp() {
       "rounded bg-muted px-4 py-2 text-sm hover:shadow-sm hover:ring-1 hover:ring-border";
     return (
       <div className="flex h-screen flex-col bg-card text-foreground">
-        <div className="flex justify-end gap-4 px-6 py-4">{sparqlLink}</div>
+        <header className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 px-6 py-4">
+          {sparqlLink}
+          {editorUrl ? (
+            <span className="whitespace-nowrap text-sm text-muted-foreground">
+              Signed in as an editor
+            </span>
+          ) : (
+            <a
+              href={EDITOR_SIGN_IN_URL}
+              className="whitespace-nowrap rounded border border-primary px-4 py-2 text-sm font-medium text-primary hover:bg-primary/10"
+            >
+              Editor sign-in
+            </a>
+          )}
+        </header>
         {errorBanner}
         <main className="flex flex-1 flex-col items-center px-4 pt-[14vh]">
           <h1 className="mb-8 font-display text-6xl text-primary md:text-7xl">
@@ -476,15 +490,6 @@ export default function EpigraphyApp() {
                 : ""}
           </p>
         </main>
-        <footer className="px-6 py-4 text-right text-xs text-muted-foreground">
-          {editorUrl ? (
-            "Signed in as an editor"
-          ) : (
-            <a href={EDITOR_SIGN_IN_URL} className="hover:underline">
-              Editor sign-in
-            </a>
-          )}
-        </footer>
       </div>
     );
   }
