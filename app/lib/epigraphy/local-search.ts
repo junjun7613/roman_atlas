@@ -481,9 +481,10 @@ const ACTOR_VALUES: Partial<
 export function facetCounts(
   rows: IndexRow[],
   f: SearchFilters,
+  kinds: FacetKindLocal[] = FACET_KINDS,
 ): Record<FacetKindLocal, Map<string, number>> {
   const result = {} as Record<FacetKindLocal, Map<string, number>>;
-  for (const kind of FACET_KINDS) {
+  for (const kind of kinds) {
     const counts = new Map<string, number>();
     const compiled = compile({ ...f, [FILTER_OF[kind]]: undefined });
     const { actor, benefaction, relationships } = compiled;

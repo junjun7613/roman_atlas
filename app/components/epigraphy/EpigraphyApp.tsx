@@ -409,12 +409,20 @@ export default function EpigraphyApp() {
   );
 
   const sparqlLink = (
-    <Link
-      href="/sparql"
-      className="whitespace-nowrap text-sm text-foreground hover:underline"
-    >
-      SPARQL エンドポイント
-    </Link>
+    <>
+      <Link
+        href="/sparql"
+        className="whitespace-nowrap text-sm text-foreground hover:underline"
+      >
+        SPARQL エンドポイント
+      </Link>
+      <Link
+        href="/developers"
+        className="whitespace-nowrap text-sm text-foreground hover:underline"
+      >
+        API
+      </Link>
+    </>
   );
 
   const searchBox = (
@@ -439,7 +447,7 @@ export default function EpigraphyApp() {
       "rounded bg-muted px-4 py-2 text-sm hover:shadow-sm hover:ring-1 hover:ring-border";
     return (
       <div className="flex h-screen flex-col bg-card text-foreground">
-        <div className="flex justify-end px-6 py-4">{sparqlLink}</div>
+        <div className="flex justify-end gap-4 px-6 py-4">{sparqlLink}</div>
         {errorBanner}
         <main className="flex flex-1 flex-col items-center px-4 pt-[14vh]">
           <h1 className="mb-8 font-display text-6xl text-primary md:text-7xl">
@@ -493,7 +501,7 @@ export default function EpigraphyApp() {
             EpigrAtlas
           </button>
           <div className="min-w-[260px] max-w-[692px] flex-1">{searchBox}</div>
-          <div className="ml-auto">{sparqlLink}</div>
+          <div className="ml-auto flex gap-4">{sparqlLink}</div>
         </div>
         <nav className="mt-3 flex items-center gap-6 text-sm" aria-label="View">
           {TABS.map(([key, label]) => (
