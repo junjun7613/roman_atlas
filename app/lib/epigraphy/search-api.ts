@@ -148,6 +148,7 @@ export function toResult(r: IndexRow) {
     name: name(i),
     fullName: a.fullName,
     status: a.status,
+    statuses: a.statuses,
     positions: a.positions ?? [],
     benefactions: a.benefactions ?? [],
     relationships: (a.relationships ?? []).map((x) => ({

@@ -208,11 +208,34 @@ const fullName = (p) => p.label?.[0] || p.surfaceForm?.[0];
 // because labels already give the social status.
 const usualName = (p) => p.normalizedForm?.[0]?.replace(/ \((Roman )?emperor\)$/, "");
 
-function interpretation(persons, deities, careers, benefactions, objects, relationships, communities, assessed) {
+// Social statuses come from the controlled statements, which can be corrected
+// in the editor, not from the free text of the first extraction
+// (epig:socialStatus). "ordo.senator" with rank "clarissimus" is found under
+// both "senator" and "senator-clarissimus"; labels show the latter.
+function statusOf(statement) {
+  const uri = statement.socialStatusSubtype?.[0] ?? statement.socialStatusCategory?.[0];
+  const name = localName(uri).split(".").pop().replaceAll("_", "-");
+  const base = name === "unspecified" ? "unknown" : name;
+  const rank = statement.statusRank?.[0];
+  return { base, full: rank ? `${base}-${rank}` : base };
+}
+
+function interpretation(persons, statuses, deities, careers, benefactions, objects, relationships, communities, assessed) {
   const nameOf = new Map();
   for (const p of persons) nameOf.set(p.uri, usualName(p) || fullName(p) || "?");
   for (const d of deities) nameOf.set(d.uri, d.normalizedForm?.[0] || d.surfaceForm?.[0] || "?");
   for (const c of communities) nameOf.set(c.uri, c.normalizedForm?.[0] || c.surfaceForm?.[0] || "?");
+
+  const statusesOf = new Map(
+    persons.map((p) => [
+      p.uri,
+      (p.hasSocialStatusStatement ?? [])
+        .toSorted((a, b) => ordinal(a) - ordinal(b))
+        .flatMap((uri) => statuses.get(uri) ?? []),
+    ]),
+  );
+  const statusLabel = (p) =>
+    [...new Set(statusesOf.get(p.uri).map((s) => s.full))].join(", ") || undefined;
 
   // Actors 0..n-1 are the persons, in the order of the row's `persons` labels.
   // Groups and gods (or an unstated agent) follow and carry their own `name`.
@@ -222,7 +245,8 @@ function interpretation(persons, deities, careers, benefactions, objects, relati
       fullName: fullName(p) === nameOf.get(p.uri) ? undefined : fullName(p),
       nomen: normalizeNameKeys(p.nomen?.[0]),
       cognomen: normalizeNameKeys(p.cognomen?.[0]),
-      status: p.socialStatus?.[0],
+      status: statusLabel(p),
+      statuses: uniqSorted(statusesOf.get(p.uri).flatMap((s) => [s.base, s.full])),
       positions: [],
       benefactions: [],
       relationships: [],
@@ -317,7 +341,7 @@ function interpretation(persons, deities, careers, benefactions, objects, relati
   );
   return {
     itemAssessments: Object.keys(itemAssessments).length > 0 ? itemAssessments : undefined,
-    socialStatuses: uniqSorted(all.map((a) => a.status)),
+    socialStatuses: uniqSorted(all.flatMap((a) => a.statuses ?? [])),
     positionCanonicals: uniqSorted(positions.map((p) => p.canonical)),
     positionAbstracts: uniqSorted(positions.map((p) => p.abstract)),
     positionNormalizeds: uniqSorted(positions.map((p) => p.normalized)),
@@ -337,7 +361,7 @@ function interpretation(persons, deities, careers, benefactions, objects, relati
       .map((b) => ({ type: b.benefactionType?.[0], cost: num(b.costNumeric?.[0]) }))
       .filter((b) => b.cost != null),
     persons: persons.map((p) =>
-      p.socialStatus ? `${nameOf.get(p.uri)} (${p.socialStatus[0]})` : nameOf.get(p.uri),
+      statusLabel(p) ? `${nameOf.get(p.uri)} (${statusLabel(p)})` : nameOf.get(p.uri),
     ),
     actors: all.map(compact),
     careers: careerLines,
@@ -401,7 +425,7 @@ async function main() {
   const [persons, careers] = await Promise.all([
     load("PersonReference", [
       "rdfs:label", "intr:surfaceForm", "intr:normalizedForm", "epig:nomen", "epig:cognomen",
-      "epig:socialStatus", "epig:ageAtDeath", "epig:isDivinity", "epig:divinityType",
+      "epig:hasSocialStatusStatement", "epig:ageAtDeath", "epig:isDivinity", "epig:divinityType",
     ]),
     load("CareerStatement", [
       "epig:subject", "epig:order", "epig:positionText", "epig:positionNormalized",
@@ -415,13 +439,19 @@ async function main() {
     ]),
     load("BenefactionObjectStatement", ["epig:objectType", "epig:objectSubtype"]),
   ]);
-  const [relationships, communities, deities] = await Promise.all([
+  const [relationships, communities, deities, statusStatements] = await Promise.all([
     load("RelationshipStatement", [
       "epig:source", "epig:target", "epig:relationshipType", "epig:relationshipProperty",
     ]),
     load("CommunityReference", ["intr:surfaceForm", "intr:normalizedForm", "epig:communityType"]),
     load("DeityReference", ["intr:surfaceForm", "intr:normalizedForm"]),
+    load("SocialStatusStatement", [
+      "epig:socialStatusCategory", "epig:socialStatusSubtype", "epig:statusRank",
+    ]),
   ]);
+  const statuses = new Map(
+    [...statusStatements.values()].flat().map((s) => [s.uri, statusOf(s)]),
+  );
   const objects = new Map(
     [...objectStatements.values()].flat().map((o) => [o.uri, objectTypesOf(o)]),
   );
@@ -443,7 +473,7 @@ async function main() {
       return {
         ...kept,
         ...interpretation(
-          of(persons), of(deities), of(careers), of(benefactions), objects, of(relationships), of(communities), assessed,
+          of(persons), statuses, of(deities), of(careers), of(benefactions), objects, of(relationships), of(communities), assessed,
         ),
         assessment: assessed.get(`https://epigratlas.com/inscription/${row.id}`),
       };

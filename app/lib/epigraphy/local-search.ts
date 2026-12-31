@@ -33,7 +33,10 @@ export type Actor = {
   fullName?: string;
   nomen?: string[];
   cognomen?: string[];
+  // As shown ("senator-clarissimus"), and every value it is found under
+  // ("senator" and "senator-clarissimus").
   status?: string;
+  statuses?: string[];
   positions?: ActorPosition[];
   benefactions?: ActorBenefaction[];
   relationships?: ActorRelationship[];
@@ -304,7 +307,7 @@ function compile(f: SearchFilters): CompiledFilters {
       : null;
   const actorTests: (Test<Actor> | null)[] = [
     ...nameTests,
-    status && ((a) => some([a.status], status)),
+    status && ((a) => some(a.statuses, status)),
     canonical && ((a) => some(a.positions?.map((p) => p.canonical), canonical)),
     abstract && ((a) => some(a.positions?.map((p) => p.abstract), abstract)),
     normalized && ((a) => some(a.positions?.map((p) => p.normalized), normalized)),
@@ -460,7 +463,7 @@ const ACTOR_VALUES: Partial<
     ) => (string | undefined)[] | undefined
   >
 > = {
-  socialStatus: (a) => [a.status],
+  socialStatus: (a) => a.statuses,
   positionCanonical: (a) => a.positions?.map((p) => p.canonical),
   positionAbstract: (a) => a.positions?.map((p) => p.abstract),
   positionNormalized: (a) => a.positions?.map((p) => p.normalized),
