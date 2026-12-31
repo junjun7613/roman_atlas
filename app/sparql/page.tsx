@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { resourceHref } from "@/app/lib/epigraphy/resource-links";
 
 // Datasets the /api/sparql proxy knows how to route to. Keep the keys in sync
-// with ENDPOINTS in app/api/sparql/route.ts.
+// with sparqlEndpoints in app/lib/epigraphy/sparql-query.ts.
 const DATASETS: { key: string; label: string; description: string }[] = [
   {
     key: "network",
@@ -88,6 +88,10 @@ GROUP BY ?edcsId
 ORDER BY DESC(?mentions)
 LIMIT 20`,
 };
+
+const PROTOCOL_EXAMPLE = `curl https://epigratlas.com/sparql -H 'Accept: text/csv' --data-urlencode 'query=
+PREFIX epig: <https://epigratlas.com/ontology#>
+SELECT ?inscription ?from WHERE { ?inscription epig:datingFrom ?from } LIMIT 10'`;
 
 // A SPARQL SELECT-results JSON binding value.
 interface SparqlValue {
@@ -225,6 +229,35 @@ export default function SparqlPage() {
             </a>{" "}
             を参照してください。
           </p>
+          <details className="mt-2 text-sm text-[var(--muted-foreground)]">
+            <summary className="cursor-pointer text-[var(--primary)]">
+              プログラムから使う（Python・R など）
+            </summary>
+            <div className="mt-2 max-w-3xl space-y-2">
+              <p>
+                <code>https://epigratlas.com/sparql</code> は SPARQL 1.1 Protocol
+                のエンドポイントです。認証は不要です。
+              </p>
+              <pre className="overflow-auto rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-3 text-xs">
+                {PROTOCOL_EXAMPLE}
+              </pre>
+              <ul className="list-disc space-y-1 pl-5">
+                <li>
+                  既定は統合ビューで、GRAPH を書かなければ 4 データセット全体を検索します。
+                </li>
+                <li>
+                  <code>https://epigratlas.com/sparql/network</code>（ほかに{" "}
+                  <code>inscription-ref</code>、<code>atag</code>、<code>linking</code>）は、
+                  1 つのデータセットだけを検索します。件数の多い集計はこちらが速く、
+                  <code>network</code> では <code>{"GRAPH ?g { … }"}</code> が必要です。
+                </li>
+                <li>
+                  形式は Accept ヘッダーか、<code>format</code>（json、xml、csv、tsv、ttl、jsonld、nt）で指定します。
+                </li>
+                <li>上限は 1 回 25 秒、結果 20 MB です。更新と SERVICE は使えません。</li>
+              </ul>
+            </div>
+          </details>
         </header>
 
         {/* Dataset selector */}

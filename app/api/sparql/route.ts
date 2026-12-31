@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isUpdate, sparqlEndpoints, stripSparql } from "@/app/lib/epigraphy/sparql-query";
 
 // The Fuseki endpoints live in ap-northeast-1 (Tokyo) while this function runs
 // in iad1 (US East, see vercel.json): a single round-trip already costs ~150ms,
@@ -12,6 +13,8 @@ export const maxDuration = 60;
 // HTTP, so calling them directly from the browser would be blocked by CORS /
 // mixed content on an https deployment — we proxy them here instead. The
 // endpoint URLs stay server-side and are never exposed to the client.
+// This is the site's own interface; other programs use the standard one,
+// https://epigratlas.com/sparql (protocol/[dataset]/route.ts).
 //
 // `dataset` (from the request body) selects which graph to query:
 //   "network" (default) → FUSEKI_SPARQL_ENDPOINT (per-inscription network)
@@ -28,21 +31,14 @@ export const maxDuration = 60;
 //                         urn:unified:{himiko,ref,atag,linking}, so a single
 //                         query can JOIN across them with plain GRAPH — no
 //                         SPARQL SERVICE needed)
-const ENDPOINTS: Record<string, string | undefined> = {
-  network: process.env.FUSEKI_SPARQL_ENDPOINT,
-  "inscription-ref": process.env.INSCRIPTION_REF_SPARQL_ENDPOINT,
-  atag: process.env.ATAG_SPARQL_ENDPOINT,
-  linking: process.env.LINKING_SPARQL_ENDPOINT,
-  unified: process.env.UNIFIED_SPARQL_ENDPOINT,
-};
-
 export async function POST(req: NextRequest) {
+  const endpoints = sparqlEndpoints();
   let query: string | undefined;
   let dataset = "network";
   try {
     const body = await req.json();
     query = body.query;
-    if (typeof body.dataset === "string" && body.dataset in ENDPOINTS) {
+    if (typeof body.dataset === "string" && Object.hasOwn(endpoints, body.dataset)) {
       dataset = body.dataset;
     }
   } catch {
@@ -54,26 +50,15 @@ export async function POST(req: NextRequest) {
 
   // This proxy is read-only: the /sparql query page lets anyone on the public
   // deployment run arbitrary SPARQL, so we refuse any update operation before
-  // it reaches Fuseki. Update keywords are bare words, so string literals,
-  // IRIs and `#` comments are stripped first — otherwise a SELECT whose
-  // comment says "shared with another run" was rejected as a WITH update.
-  // What's left can only contain the keywords as SPARQL tokens (variables are
-  // `?add`, prefixed names `ex:Add`, neither preceded by whitespace).
-  const UPDATE_KEYWORDS =
-    /(^|[\s;{}])(INSERT|DELETE|DROP|CLEAR|CREATE|LOAD|MOVE|COPY|ADD|WITH)\b/i;
-  const stripped = query
-    .replace(/"""[\s\S]*?"""|'''[\s\S]*?'''/g, " ") // long strings
-    .replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, " ") // short strings
-    .replace(/<[^<>"{}|^`\\\s]*>/g, " ") // IRIs (may contain '#')
-    .replace(/#[^\n]*/g, " "); // comments
-  if (UPDATE_KEYWORDS.test(stripped)) {
+  // it reaches Fuseki.
+  if (isUpdate(stripSparql(query))) {
     return NextResponse.json(
       { error: "only read-only queries (SELECT/ASK/CONSTRUCT/DESCRIBE) are allowed" },
       { status: 403 },
     );
   }
 
-  const ENDPOINT = ENDPOINTS[dataset];
+  const ENDPOINT = endpoints[dataset];
   if (!ENDPOINT) {
     return NextResponse.json(
       { error: `SPARQL endpoint for dataset "${dataset}" is not configured` },
