@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { NameVocab } from "@/app/lib/epigraphy/local-search";
 import { normalizeName } from "@/app/lib/epigraphy/name-normalize";
+import SelectedTags from "./SelectedTags";
 
 type Props = {
   // Full vocabulary for this facet (pre-sorted by descending count from the
@@ -99,25 +100,12 @@ export default function NameAutocompleteInput({
   return (
     <div className="relative" ref={ref}>
       {selected.length > 0 && (
-        <div className="flex flex-wrap gap-1 mb-1">
-          {selected.map((k) => (
-            <span
-              key={k}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs bg-primary/10 text-primary rounded"
-            >
-              <span className="max-w-[160px] truncate">
-                {displayByKey.get(k) ?? k}
-              </span>
-              <button
-                type="button"
-                onClick={() => remove(k)}
-                className="hover:text-destructive"
-                aria-label="Remove"
-              >
-                ×
-              </button>
-            </span>
-          ))}
+        <div className="mb-1">
+          <SelectedTags
+            selected={selected}
+            labelOf={(k) => displayByKey.get(k) ?? k}
+            onRemove={remove}
+          />
         </div>
       )}
       <input

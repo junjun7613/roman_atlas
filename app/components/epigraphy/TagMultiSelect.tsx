@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import SelectedTags from "./SelectedTags";
 
 export type TagOption = {
   value: string;
@@ -80,27 +81,11 @@ export default function TagMultiSelect({
             </span>
           </span>
         ) : (
-          selected.map((v) => (
-            <span
-              key={v}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs bg-primary/10 text-primary rounded"
-            >
-              <span className="max-w-[160px] truncate">
-                {labelByValue.get(v) ?? v}
-              </span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onChange(selected.filter((x) => x !== v));
-                }}
-                className="hover:text-destructive"
-                aria-label="Remove"
-              >
-                ×
-              </button>
-            </span>
-          ))
+          <SelectedTags
+            selected={selected}
+            labelOf={(v) => labelByValue.get(v) ?? v}
+            onRemove={(v) => onChange(selected.filter((x) => x !== v))}
+          />
         )}
       </div>
 

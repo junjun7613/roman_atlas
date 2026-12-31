@@ -45,7 +45,9 @@ function Chip({
   useEffect(() => {
     if (!open) return;
     function onClickOutside(e: MouseEvent) {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+      // Not contains(e.target): picking a suggestion removes it from the DOM
+      // before this runs, which would make it look like an outside click.
+      if (ref.current && !e.composedPath().includes(ref.current)) setOpen(false);
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setOpen(false);
