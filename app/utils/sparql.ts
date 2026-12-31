@@ -7,6 +7,7 @@ export interface PlaceInscriptionCount {
 // existing SPARQL consumers keep importing it from here.
 import { buildEdcsUrl } from '@/app/lib/epigraphy/external-links'
 import { EPIG, RESOURCE_BASE } from '@/app/lib/epigraphy/namespace'
+import OBJECT_TYPES from '@/app/lib/epigraphy/object-types.json'
 export { buildEdcsUrl }
 
 export interface CustomPlace {
@@ -67,6 +68,12 @@ export interface InscriptionNetworkData {
   // LATEST RUN in queryInscriptionNetwork. Lets the history view mark which
   // version is the one on screen.
   latest_graph?: string
+}
+
+// "…/object/structure.temple" -> "temple", as in scripts/build-actor-index.mjs.
+function objectTypeName(uri: string): string {
+  const name = uri.split('/').pop() ?? uri
+  return (OBJECT_TYPES as Record<string, string>)[name] ?? name
 }
 
 // A single excerpt from a publication describing the inscription, keyed by the
@@ -899,6 +906,9 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
         ?benef_type
         ?benef_object
         ?benef_objectType
+        ?benef_objectNode
+        ?benef_objectCategory
+        ?benef_objectSubtype
         ?latest
     WHERE {
         # Run with the most recent interpretation of its own (see LATEST RUN above).
@@ -974,6 +984,12 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
                 OPTIONAL { ?benefaction epig:benefactionType ?benef_type . }
                 OPTIONAL { ?benefaction epig:objectText ?benef_object . }
                 OPTIONAL { ?benefaction epig:objectType ?benef_objectType . }
+                # On the statement itself, or on one node per object when it names several.
+                OPTIONAL {
+                    ?benefaction epig:hasObjectStatement? ?benef_objectNode .
+                    ?benef_objectNode epig:objectCategory ?benef_objectCategory .
+                    OPTIONAL { ?benef_objectNode epig:objectSubtype ?benef_objectSubtype . }
+                }
             }
         }
         UNION {
@@ -1058,6 +1074,22 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
         benef_objectType: binding.benef_objectType?.value,
         latest_graph: binding.latest?.value
       }))
+      // A benefaction of several objects arrives as one row per object: give
+      // every row the types of all of them.
+      const objectTypes = new Map<string, Set<string>>()
+      const classified = data.results.bindings
+        .filter((b: any) => b.benefaction && b.benef_objectCategory)
+        .sort((a: any, b: any) =>
+          a.benef_objectNode.value.localeCompare(b.benef_objectNode.value, 'en', { numeric: true }))
+      for (const b of classified) {
+        const types = objectTypes.get(b.benefaction.value) ?? new Set<string>()
+        types.add(objectTypeName((b.benef_objectSubtype ?? b.benef_objectCategory).value))
+        objectTypes.set(b.benefaction.value, types)
+      }
+      for (const row of networkData) {
+        const types = row.benefaction && objectTypes.get(row.benefaction)
+        if (types) row.benef_objectType = [...types].join(', ')
+      }
       console.log('Inscription network data count:', networkData.length)
       return networkData
     }

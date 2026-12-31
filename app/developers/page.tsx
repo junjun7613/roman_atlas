@@ -23,7 +23,7 @@ const PARAMETERS: [names: string, meaning: string][] = [
   ["nomen / cognomen", "氏族名・家族名"],
   ["status", "社会的身分"],
   ["position", "官職・役職（表記ゆれを統合）。position_abstract と position_normalized は統合前"],
-  ["benefaction / object", "恵与の種類・対象（対象は部分一致）"],
+  ["benefaction / object", "恵与の種類・対象（対象は structure などの大分類でも、temple などの下位分類でも検索できる）"],
   ["relationship / is / has", "関係の種類・その人の立場（is=son は「誰かの息子」）・相手（has=son は「息子がいる」）"],
   ["community / deity", "共同体の種類・神名"],
   ["scope", "person（既定）は人物に関する条件を同じ 1 人が満たすもの、inscription は碑文のどこかで満たすもの"],

@@ -158,17 +158,26 @@ async function resources(type, properties, latest, revised) {
   return byId;
 }
 
-// The extractor's own object type plus the later rule-based classification
-// ("…/object/funerary.tomb" -> "tomb"): a "monumentum funerarium" typed only as
-// "building" is found under "tomb" too. Subtypes that only say the object could
-// not be determined are left out.
-const UNDETERMINED = new Set(["unspecified", "illegible", "verb only"]);
-const objectTypesOf = (o) => [
-  ...(o.objectType ?? []),
-  ...(o.objectSubtype ?? [])
-    .map((uri) => localName(uri).split(".").pop().replaceAll("_", " "))
-    .filter((t) => !UNDETERMINED.has(t)),
-];
+// What a benefaction gave comes from the controlled categories, which can be
+// corrected in the editor. The extractor's own type (epig:objectType, "other"
+// for 40% of them) is used only where nothing has been classified.
+// "…/object/structure.temple" is shown as "temple" and found under both
+// "structure" and "temple". object-types.json holds the English labels of
+// epig:ObjectCategory in epig_ontology.ttl, except that a subtype which only
+// says the object could not be determined ("monument.unspecified",
+// "unknown.illegible") has the label of its category.
+const OBJECT_TYPES = JSON.parse(
+  await readFile(new URL("../app/lib/epigraphy/object-types.json", import.meta.url), "utf8"),
+);
+const objectTypeName = (uri) => {
+  const name = uri.split("/").pop();
+  return OBJECT_TYPES[name] ?? name;
+};
+function objectTypeOf(o) {
+  if (!o.objectCategory) return [];
+  const category = objectTypeName(o.objectCategory[0]);
+  return [{ category, label: o.objectSubtype ? objectTypeName(o.objectSubtype[0]) : category }];
+}
 
 // uri -> { status, outcome, stale } for everything that has been assessed, i.e.
 // not "unassessed". See "Assessment status" in app/utils/sparql.ts.
@@ -295,13 +304,23 @@ function interpretation(persons, statuses, deities, careers, benefactions, objec
   for (const b of benefactions) {
     const type = b.benefactionType?.[0];
     const text = b.objectText?.[0];
-    const objectTypes = uniqSorted([
-      ...objectTypesOf(b),
-      ...(b.hasObjectStatement ?? []).flatMap((uri) => objects.get(uri) ?? []),
-    ]);
+    const classified = [
+      ...objectTypeOf(b),
+      ...(b.hasObjectStatement ?? [])
+        .toSorted((x, y) => ordinal(x) - ordinal(y))
+        .flatMap((uri) => objects.get(uri) ?? []),
+    ];
+    const objectTypes = uniqSorted(
+      classified.length > 0
+        ? classified.flatMap((o) => [o.category, o.label])
+        : (b.objectType ?? []),
+    );
+    const objectLabel = classified.length > 0
+      ? [...new Set(classified.map((o) => o.label))].join(", ")
+      : b.objectType?.[0];
     const agents = b.agent ?? [""];
     for (const a of agents) actor(a).benefactions.push(compact({ type, objects: objectTypes, text }));
-    const object = [b.objectType?.[0], text].filter(Boolean).join(" ");
+    const object = [objectLabel, text].filter(Boolean).join(" ");
     benefactionLines.push(
       `${agents.map((a) => nameOf.get(a) ?? "?").join(", ")}: ${type ?? "?"}${object ? ` / ${object}` : ""}`,
     );
@@ -435,9 +454,9 @@ async function main() {
   const [benefactions, objectStatements] = await Promise.all([
     load("BenefactionStatement", [
       "epig:agent", "epig:benefactionType", "epig:objectType", "epig:objectText",
-      "epig:objectSubtype", "epig:costNumeric", "epig:hasObjectStatement",
+      "epig:objectCategory", "epig:objectSubtype", "epig:costNumeric", "epig:hasObjectStatement",
     ]),
-    load("BenefactionObjectStatement", ["epig:objectType", "epig:objectSubtype"]),
+    load("BenefactionObjectStatement", ["epig:objectCategory", "epig:objectSubtype"]),
   ]);
   const [relationships, communities, deities, statusStatements] = await Promise.all([
     load("RelationshipStatement", [
@@ -453,7 +472,7 @@ async function main() {
     [...statusStatements.values()].flat().map((s) => [s.uri, statusOf(s)]),
   );
   const objects = new Map(
-    [...objectStatements.values()].flat().map((o) => [o.uri, objectTypesOf(o)]),
+    [...objectStatements.values()].flat().map((o) => [o.uri, objectTypeOf(o)]),
   );
 
   const generatedAt = new Date().toISOString();

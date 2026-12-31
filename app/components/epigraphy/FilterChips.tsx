@@ -298,7 +298,7 @@ export default function FilterChips({
           vocab?.benefactionType,
         )}
         {select(
-          "Object type (partial match, OR)",
+          "Object type",
           "objectTypes",
           "objectType",
           vocab?.objectType,

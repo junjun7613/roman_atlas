@@ -1,5 +1,6 @@
 import type { AssessmentStatus } from "@/app/utils/sparql";
 import type { SearchFilters } from "./queries";
+import OBJECT_TYPES from "./object-types.json";
 
 export type ActorPosition = {
   normalized?: string;
@@ -166,12 +167,18 @@ function oneOf(wanted: string[] | undefined): Test<string> | null {
   return (v) => set.has(v.toLowerCase());
 }
 
-function containsOneOf(wanted: string[] | undefined): Test<string> | null {
+// A controlled object type is matched as a whole ("structure" is not
+// "infrastructure"). Any other text is looked for inside the values, because
+// unclassified objects keep the extractor's free wording.
+const CONTROLLED_OBJECT_TYPES = new Set(Object.values(OBJECT_TYPES));
+function objectTypeIn(wanted: string[] | undefined): Test<string> | null {
   if (!wanted?.length) return null;
-  const needles = wanted.map((w) => w.toLowerCase());
+  const lower = wanted.map((w) => w.toLowerCase());
+  const whole = new Set(lower);
+  const parts = lower.filter((w) => !CONTROLLED_OBJECT_TYPES.has(w));
   return (v) => {
-    const lower = v.toLowerCase();
-    return needles.some((n) => lower.includes(n));
+    const value = v.toLowerCase();
+    return whole.has(value) || parts.some((p) => value.includes(p));
   };
 }
 
@@ -247,7 +254,7 @@ function compile(f: SearchFilters): CompiledFilters {
   const abstract = oneOf(f.positionAbstracts);
   const normalized = oneOf(f.positionNormalizeds);
   const benefactionType = oneOf(f.benefactionTypes);
-  const object = containsOneOf(f.objectTypes);
+  const object = objectTypeIn(f.objectTypes);
   const relationships: RelationshipTests = {
     type: oneOf(f.relationshipTypes),
     is: oneOf(f.relationshipRoles),
