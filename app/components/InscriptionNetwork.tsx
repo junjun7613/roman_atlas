@@ -137,7 +137,10 @@ export default function InscriptionNetwork({
               positionNormalized: row.position_normalized,
               positionType: row.position_type,
               order: row.position_order,
-              description: row.position_desc
+              description: row.position_desc,
+              attributes: [...new Set(
+                networkData.flatMap(r => r.career_position === careerId ? r.position_attribute ?? [] : [])
+              )]
             }
             nodes.push({
               id: careerId,
@@ -430,6 +433,9 @@ export default function InscriptionNetwork({
         }
         if (node.data.positionNormalized) {
           html += `<dt class="font-bold text-[#34495e] mt-1">Normalized</dt><dd class="ml-3 text-[#555]">${node.data.positionNormalized}</dd>`
+        }
+        if (node.data.attributes?.length) {
+          html += `<dt class="font-bold text-[#34495e] mt-1">Attributes</dt><dd class="ml-3 text-[#555]">${node.data.attributes.join('<br>')}</dd>`
         }
         if (node.data.positionType) {
           html += `<dt class="font-bold text-[#34495e] mt-1">Type</dt><dd class="ml-3 text-[#555]">${node.data.positionType}</dd>`

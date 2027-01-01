@@ -6,7 +6,35 @@ export type ActorPosition = {
   normalized?: string;
   abstract?: string;
   canonical?: string;
+  attributes?: PositionAttribute[];
 };
+
+// What an office is limited to: a city, a cult, an iteration … `value` is the
+// normalized form where there is one ("Ammaedara"), and then `text` is the
+// wording ("Ammaedarensium"). Only some offices have been analysed so far
+// (flamines first); the others keep such words in `normalized`.
+export type PositionAttribute = {
+  type: string;
+  value: string;
+  text?: string;
+};
+
+// Facet -> local name of epig:CareerAttributeType. Same in build-actor-index.mjs.
+const ATTRIBUTE_TYPE = {
+  positionCommunity: "community",
+  positionRegion: "region",
+  positionUnit: "unit",
+  positionCult: "cult",
+  positionIteration: "iteration",
+  positionStatus: "status",
+  positionDuty: "duty",
+  positionOther: "other",
+} as const;
+type AttributeKind = keyof typeof ATTRIBUTE_TYPE;
+const ATTRIBUTE_KINDS = Object.keys(ATTRIBUTE_TYPE) as AttributeKind[];
+
+const attributeValues = (p: ActorPosition, kind: AttributeKind) =>
+  (p.attributes ?? []).filter((a) => a.type === ATTRIBUTE_TYPE[kind]).map((a) => a.value);
 
 export type ActorBenefaction = {
   type?: string;
@@ -132,6 +160,15 @@ export type FacetVocab = {
   positionCanonical: string[];
   positionAbstract: string[];
   positionNormalized: string[];
+  // Absent from indexes built before offices had attributes.
+  positionCommunity?: string[];
+  positionRegion?: string[];
+  positionUnit?: string[];
+  positionCult?: string[];
+  positionIteration?: string[];
+  positionStatus?: string[];
+  positionDuty?: string[];
+  positionOther?: string[];
   benefactionType: string[];
   objectType: string[];
   relationshipType: string[];
@@ -198,6 +235,11 @@ type CompiledFilters = {
   row: Test<IndexRow>;
   // Conditions on one actor; null when no such filter is set.
   actor: Test<Actor> | null;
+  // All position filters, on one and the same office; null when none is set.
+  position: Test<ActorPosition> | null;
+  // Whether `position` has to be met as a whole: only when an attribute is asked
+  // for. Otherwise each position filter may be met by another office.
+  samePosition: boolean;
   // Type and object have to hold for one and the same benefaction.
   benefaction: Test<ActorBenefaction> | null;
   relationships: RelationshipTests;
@@ -229,6 +271,14 @@ const ACTOR_FILTERS = [
   "positionCanonicals",
   "positionAbstracts",
   "positionNormalizeds",
+  "positionCommunities",
+  "positionRegions",
+  "positionUnits",
+  "positionCults",
+  "positionIterations",
+  "positionStatuses",
+  "positionDuties",
+  "positionOthers",
   "benefactionTypes",
   "objectTypes",
   "relationshipTypes",
@@ -256,6 +306,11 @@ function compile(f: SearchFilters): CompiledFilters {
   const canonical = oneOf(f.positionCanonicals);
   const abstract = oneOf(f.positionAbstracts);
   const normalized = oneOf(f.positionNormalizeds);
+  const attributes = ATTRIBUTE_KINDS.flatMap((kind) => {
+    const test = oneOf(f[FILTER_OF[kind]]);
+    return test ? [(p: ActorPosition) => some(attributeValues(p, kind), test)] : [];
+  });
+  const samePosition = attributes.length > 0;
   const benefactionType = oneOf(f.benefactionTypes);
   const object = objectTypeIn(f.objectTypes);
   const relationships: RelationshipTests = {
@@ -299,14 +354,34 @@ function compile(f: SearchFilters): CompiledFilters {
       canonical && ((r) => some(r.positionCanonicals, canonical)),
       abstract && ((r) => some(r.positionAbstracts, abstract)),
       normalized && ((r) => some(r.positionNormalizeds, normalized)),
+      ...attributes.map(
+        (test): Test<IndexRow> => (r) => r.actors.some((a) => a.positions?.some(test)),
+      ),
       benefactionType && ((r) => some(r.benefactionTypes, benefactionType)),
       object && ((r) => some(r.objectTypes, object)),
       relationshipType && ((r) => some(r.relationshipTypes, relationshipType)),
       is && ((r) => some(r.relationshipRoles, is)),
       has && ((r) => some(r.relationshipRoles, has)),
     );
-    return { row: all(rowTests), actor: null, benefaction: null, relationships };
+    return {
+      row: all(rowTests),
+      actor: null,
+      position: null,
+      samePosition: false,
+      benefaction: null,
+      relationships,
+    };
   }
+
+  const position =
+    canonical || abstract || normalized || samePosition
+      ? all<ActorPosition>([
+          canonical && ((p) => some([p.canonical], canonical)),
+          abstract && ((p) => some([p.abstract], abstract)),
+          normalized && ((p) => some([p.normalized], normalized)),
+          ...attributes,
+        ])
+      : null;
 
   const benefaction =
     benefactionType || object
@@ -318,9 +393,13 @@ function compile(f: SearchFilters): CompiledFilters {
   const actorTests: (Test<Actor> | null)[] = [
     ...nameTests,
     status && ((a) => some(a.statuses, status)),
-    canonical && ((a) => some(a.positions?.map((p) => p.canonical), canonical)),
-    abstract && ((a) => some(a.positions?.map((p) => p.abstract), abstract)),
-    normalized && ((a) => some(a.positions?.map((p) => p.normalized), normalized)),
+    ...(samePosition
+      ? [(a: Actor) => !!a.positions?.some(position!)]
+      : [
+          canonical && ((a: Actor) => some(a.positions?.map((p) => p.canonical), canonical)),
+          abstract && ((a: Actor) => some(a.positions?.map((p) => p.abstract), abstract)),
+          normalized && ((a: Actor) => some(a.positions?.map((p) => p.normalized), normalized)),
+        ]),
     benefaction && ((a) => !!a.benefactions?.some(benefaction)),
     relationshipType || is || has
       ? (a) => meetsRelationships(a, relationships)
@@ -329,6 +408,8 @@ function compile(f: SearchFilters): CompiledFilters {
   return {
     row: all(rowTests),
     actor: actorTests.some(Boolean) ? all(actorTests) : null,
+    position,
+    samePosition,
     benefaction,
     relationships,
   };
@@ -345,6 +426,13 @@ export function searchRows(rows: IndexRow[], f: SearchFilters): IndexRow[] {
   return out;
 }
 
+/** "flamen perpetuus [community: Ammaedara]"; same format as the row's `careers`. */
+function positionLabel(p: ActorPosition): string {
+  const name = p.normalized ?? p.canonical ?? p.abstract ?? "";
+  const attributes = (p.attributes ?? []).map((a) => `${a.type}: ${a.value}`).join("; ");
+  return attributes ? `${name} [${attributes}]` : name;
+}
+
 export type ActorMatch = { name: string; facts: string[] };
 
 /**
@@ -353,7 +441,7 @@ export type ActorMatch = { name: string; facts: string[] };
  * when conditions may be met by different actors.
  */
 export function explainMatch(row: IndexRow, f: SearchFilters): ActorMatch[] {
-  const { actor, benefaction, relationships: rel } = compile(f);
+  const { actor, position, samePosition, benefaction, relationships: rel } = compile(f);
   if (!actor) return [];
   const canonical = oneOf(f.positionCanonicals);
   const abstract = oneOf(f.positionAbstracts);
@@ -364,11 +452,13 @@ export function explainMatch(row: IndexRow, f: SearchFilters): ActorMatch[] {
     const positions = (a.positions ?? [])
       .filter(
         (p) =>
-          (canonical && some([p.canonical], canonical)) ||
-          (abstract && some([p.abstract], abstract)) ||
-          (normalized && some([p.normalized], normalized)),
+          samePosition
+            ? position!(p)
+            : (canonical && some([p.canonical], canonical)) ||
+              (abstract && some([p.abstract], abstract)) ||
+              (normalized && some([p.normalized], normalized)),
       )
-      .map((p) => p.normalized ?? p.canonical ?? p.abstract ?? "");
+      .map(positionLabel);
     const benefactions = benefaction
       ? (a.benefactions ?? [])
           .filter(benefaction)
@@ -403,6 +493,7 @@ export type FacetKindLocal =
   | "positionCanonical"
   | "positionAbstract"
   | "positionNormalized"
+  | AttributeKind
   | "benefactionType"
   | "objectType"
   | "relationshipType"
@@ -420,6 +511,14 @@ const FILTER_OF = {
   positionCanonical: "positionCanonicals",
   positionAbstract: "positionAbstracts",
   positionNormalized: "positionNormalizeds",
+  positionCommunity: "positionCommunities",
+  positionRegion: "positionRegions",
+  positionUnit: "positionUnits",
+  positionCult: "positionCults",
+  positionIteration: "positionIterations",
+  positionStatus: "positionStatuses",
+  positionDuty: "positionDuties",
+  positionOther: "positionOthers",
   benefactionType: "benefactionTypes",
   objectType: "objectTypes",
   relationshipType: "relationshipTypes",
@@ -436,6 +535,10 @@ const FACET_KINDS = Object.keys(FILTER_OF) as FacetKindLocal[];
 const actorNames = (r: IndexRow, kind: "nomen" | "cognomen") =>
   r.actors.flatMap((a) => a[kind] ?? []);
 
+// One entry per attribute facet.
+const perAttribute = <T>(make: (kind: AttributeKind) => T) =>
+  Object.fromEntries(ATTRIBUTE_KINDS.map((k) => [k, make(k)])) as Record<AttributeKind, T>;
+
 // Every value of a facet mentioned on the inscription.
 const ROW_VALUES: Record<
   FacetKindLocal,
@@ -447,6 +550,10 @@ const ROW_VALUES: Record<
   positionCanonical: (r) => r.positionCanonicals,
   positionAbstract: (r) => r.positionAbstracts,
   positionNormalized: (r) => r.positionNormalizeds,
+  ...perAttribute(
+    (kind) => (r: IndexRow) =>
+      r.actors.flatMap((a) => a.positions?.flatMap((p) => attributeValues(p, kind)) ?? []),
+  ),
   benefactionType: (r) => r.benefactionTypes,
   objectType: (r) => r.objectTypes,
   relationshipType: (r) => r.relationshipTypes,
@@ -462,7 +569,8 @@ const rolesOfType = (a: Actor, { type }: RelationshipTests) =>
   (a.relationships ?? []).filter((r) => !type || some([r.type], type));
 
 // The values one actor contributes; facets not listed describe the inscription.
-// `gifts` are the actor's benefactions that satisfy the benefaction filters.
+// `gifts` are the actor's benefactions that satisfy the benefaction filters, and
+// `posts` the offices that count (see facetCounts).
 const ACTOR_VALUES: Partial<
   Record<
     FacetKindLocal,
@@ -470,13 +578,18 @@ const ACTOR_VALUES: Partial<
       a: Actor,
       gifts: ActorBenefaction[],
       rel: RelationshipTests,
+      posts: ActorPosition[],
     ) => (string | undefined)[] | undefined
   >
 > = {
   socialStatus: (a) => a.statuses,
-  positionCanonical: (a) => a.positions?.map((p) => p.canonical),
-  positionAbstract: (a) => a.positions?.map((p) => p.abstract),
-  positionNormalized: (a) => a.positions?.map((p) => p.normalized),
+  positionCanonical: (_a, _gifts, _rel, posts) => posts.map((p) => p.canonical),
+  positionAbstract: (_a, _gifts, _rel, posts) => posts.map((p) => p.abstract),
+  positionNormalized: (_a, _gifts, _rel, posts) => posts.map((p) => p.normalized),
+  ...perAttribute(
+    (kind) => (_a: Actor, _gifts: ActorBenefaction[], _rel: RelationshipTests, posts: ActorPosition[]) =>
+      posts.flatMap((p) => attributeValues(p, kind)),
+  ),
   benefactionType: (_a, gifts) => gifts.map((g) => g.type),
   objectType: (_a, gifts) => gifts.flatMap((g) => g.objects ?? []),
   relationshipType: (a, _gifts, rel) =>
@@ -503,7 +616,9 @@ export function facetCounts(
   for (const kind of kinds) {
     const counts = new Map<string, number>();
     const compiled = compile({ ...f, [FILTER_OF[kind]]: undefined });
-    const { actor, benefaction, relationships } = compiled;
+    const { actor, position, samePosition, benefaction, relationships } = compiled;
+    // An attribute belongs to the office the other position filters describe.
+    const onePost = samePosition || kind in ATTRIBUTE_TYPE ? position : null;
     // With no other actor filter, any actor will do.
     const actorValues = !f.mentionedAnywhere && ACTOR_VALUES[kind];
     for (const r of rows) {
@@ -519,6 +634,7 @@ export function facetCounts(
                     ? a.benefactions?.filter(benefaction)
                     : a.benefactions) ?? [],
                   relationships,
+                  (onePost ? a.positions?.filter(onePost) : a.positions) ?? [],
                 ) ?? [],
             )
         : ROW_VALUES[kind](r);

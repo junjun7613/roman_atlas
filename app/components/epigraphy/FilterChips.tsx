@@ -29,6 +29,18 @@ type ListKey = {
     : never;
 }[keyof SearchFilters];
 
+// What a position is limited to; shown when the index has values for it.
+const ATTRIBUTE_FIELDS = [
+  ["City or community of the position", "positionCommunities", "positionCommunity"],
+  ["Province or region of the position", "positionRegions", "positionRegion"],
+  ["Military unit of the position", "positionUnits", "positionUnit"],
+  ["Cult served (deity or deified emperor)", "positionCults", "positionCult"],
+  ["Iteration (2 = held for the second time)", "positionIterations", "positionIteration"],
+  ["Status (e.g. designated)", "positionStatuses", "positionStatus"],
+  ["Responsibility", "positionDuties", "positionDuty"],
+  ["Other detail", "positionOthers", "positionOther"],
+] as const satisfies [label: string, key: ListKey, facet: keyof FacetVocab][];
+
 function Chip({
   label,
   selected,
@@ -289,6 +301,23 @@ export default function FilterChips({
           vocab?.positionNormalized,
         )}
       </Chip>
+      {ATTRIBUTE_FIELDS.some(([, , facet]) => vocab?.[facet]?.length) && (
+        <Chip
+          label="Position details"
+          selected={picked(...ATTRIBUTE_FIELDS.map(([, key]) => key))}
+        >
+          <p className="text-xs text-muted-foreground">
+            What the position under “Person” was limited to. Recorded for flamines
+            only so far.
+          </p>
+          {ATTRIBUTE_FIELDS.map(
+            ([label, key, facet]) =>
+              !!vocab?.[facet]?.length && (
+                <div key={key}>{select(label, key, facet, vocab[facet])}</div>
+              ),
+          )}
+        </Chip>
+      )}
       <Chip
         label="Benefaction"
         selected={picked("benefactionTypes", "objectTypes")}

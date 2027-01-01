@@ -60,6 +60,8 @@ export interface InscriptionNetworkData {
   position_type?: string
   position_order?: string
   position_desc?: string
+  // One limitation of the office, "community: Ammaedara"; a row for each.
+  position_attribute?: string
   benefaction?: string
   benef_type?: string
   benef_object?: string
@@ -902,6 +904,7 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
         ?position_type
         ?position_order
         ?position_desc
+        ?position_attribute
         ?benefaction
         ?benef_type
         ?benef_object
@@ -973,6 +976,14 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
                 OPTIONAL { ?career_position epig:positionType ?position_type . }
                 OPTIONAL { ?career_position epig:order ?position_order . }
                 OPTIONAL { ?career_position epig:positionDescription ?position_desc . }
+                OPTIONAL {
+                    ?career_position epig:careerAttribute ?position_attributeNode .
+                    ?position_attributeNode epig:careerAttributeType ?position_attributeType ;
+                                            epig:careerAttributeText ?position_attributeText .
+                    OPTIONAL { ?position_attributeNode epig:careerAttributeNormalized ?position_attributeName . }
+                    BIND(CONCAT(STRAFTER(STR(?position_attributeType), "attribute_"), ": ",
+                                STR(COALESCE(?position_attributeName, ?position_attributeText))) AS ?position_attribute)
+                }
             }
         }
         UNION {
@@ -1068,6 +1079,7 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
         position_type: binding.position_type?.value,
         position_order: binding.position_order?.value,
         position_desc: binding.position_desc?.value,
+        position_attribute: binding.position_attribute?.value,
         benefaction: binding.benefaction?.value,
         benef_type: binding.benef_type?.value,
         benef_object: binding.benef_object?.value,

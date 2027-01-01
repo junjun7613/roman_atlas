@@ -231,7 +231,8 @@ async function corrections(latest) {
       GRAPH ?g { ?old prov:specializationOf ?entity ; prov:wasInvalidatedBy ?by }
     }`),
     // Every version of each statement that has one made by a person; for an
-    // object of a benefaction (…/0_v1/object/2) ?part is its own node.
+    // object of a benefaction (…/0_v1/object/2) or an attribute of an office
+    // ?part is its own node.
     select(`SELECT DISTINCT ?g ?v ?part ?p ?o ?by WHERE {
       { SELECT DISTINCT ?g ?s WHERE {
         ${MANUAL} GRAPH ?g { ?s prov:wasGeneratedBy ?act }
@@ -239,10 +240,10 @@ async function corrections(latest) {
       } }
       GRAPH ?g {
         ?s (prov:wasRevisionOf|^prov:wasRevisionOf)* ?v .
-        ?v prov:wasGeneratedBy ?by ; epig:hasObjectStatement? ?part .
+        ?v prov:wasGeneratedBy ?by ; (epig:hasObjectStatement|epig:careerAttribute)? ?part .
         ?part ?p ?o
       }
-      FILTER(STRSTARTS(STR(?p), STR(epig:)) && ?p != epig:hasObjectStatement
+      FILTER(STRSTARTS(STR(?p), STR(epig:)) && ?p != epig:hasObjectStatement && ?p != epig:careerAttribute
              && ?p != epig:objectCategorySource && ?p != epig:positionCanonicalSource)
     }`),
   ]);
@@ -326,7 +327,32 @@ function statusOf(statement) {
   return { base, full: rank ? `${base}-${rank}` : base };
 }
 
-function interpretation(persons, statuses, deities, careers, benefactions, objects, relationships, communities, assessed, corrected) {
+// Facet -> local name of epig:CareerAttributeType. Same in local-search.ts.
+const ATTRIBUTE_TYPE = {
+  positionCommunity: "community",
+  positionRegion: "region",
+  positionUnit: "unit",
+  positionCult: "cult",
+  positionIteration: "iteration",
+  positionStatus: "status",
+  positionDuty: "duty",
+  positionOther: "other",
+};
+// What an office is limited to ("Ammaedara", the 2nd time). `text` is the
+// wording, given only when the normalized value differs from it.
+function attributeOf(a) {
+  const text = a.careerAttributeText?.[0];
+  const value = a.careerAttributeNormalized?.[0] ?? text;
+  const type = a.careerAttributeType?.[0];
+  if (!value || !type) return [];
+  return [compact({
+    type: localName(type).replace(/^attribute_/, ""),
+    value,
+    text: text === value ? undefined : text,
+  })];
+}
+
+function interpretation(persons, statuses, deities, careers, attributes, benefactions, objects, relationships, communities, assessed, corrected) {
   const nameOf = new Map();
   for (const p of persons) nameOf.set(p.uri, usualName(p) || fullName(p) || "?");
   for (const d of deities) nameOf.set(d.uri, d.normalizedForm?.[0] || d.surfaceForm?.[0] || "?");
@@ -381,13 +407,21 @@ function interpretation(persons, statuses, deities, careers, benefactions, objec
   const careerLines = [];
   const careerUris = [];
   for (const c of orderedCareers) {
-    const label = c.positionNormalized?.[0] || c.positionText?.[0] || c.positionAbstract?.[0];
+    const name = c.positionNormalized?.[0] || c.positionText?.[0] || c.positionAbstract?.[0];
+    const limits = (c.careerAttribute ?? [])
+      .toSorted((x, y) => ordinal(x) - ordinal(y))
+      .flatMap((uri) => attributes.get(uri) ?? []);
+    // Same format as positionLabel in local-search.ts.
+    const label = name && limits.length > 0
+      ? `${name} [${limits.map((a) => `${a.type}: ${a.value}`).join("; ")}]`
+      : name;
     for (const s of c.subject ?? []) {
       actor(s).positions.push(
         compact({
           normalized: c.positionNormalized?.[0],
           abstract: c.positionAbstract?.[0],
           canonical: c.positionCanonical && localName(c.positionCanonical[0]),
+          attributes: limits,
         }),
       );
       if (label) {
@@ -543,14 +577,17 @@ async function main() {
   const revised = new Set(revisions.map((b) => `${b.g.value} ${b.old.value}`));
   const load = (type, properties) => resources(type, properties, latest, revised);
 
-  const [persons, careers] = await Promise.all([
+  const [persons, careers, attributeStatements] = await Promise.all([
     load("PersonReference", [
       "rdfs:label", "intr:surfaceForm", "intr:normalizedForm", "epig:nomen", "epig:cognomen",
       "epig:hasSocialStatusStatement", "epig:ageAtDeath", "epig:isDivinity", "epig:divinityType",
     ]),
     load("CareerStatement", [
       "epig:subject", "epig:order", "epig:positionText", "epig:positionNormalized",
-      "epig:positionAbstract", "epig:positionCanonical",
+      "epig:positionAbstract", "epig:positionCanonical", "epig:careerAttribute",
+    ]),
+    load("CareerAttributeStatement", [
+      "epig:careerAttributeType", "epig:careerAttributeText", "epig:careerAttributeNormalized",
     ]),
   ]);
   const [benefactions, objectStatements] = await Promise.all([
@@ -573,6 +610,9 @@ async function main() {
   const statuses = new Map(
     [...statusStatements.values()].flat().map((s) => [s.uri, statusOf(s)]),
   );
+  const attributes = new Map(
+    [...attributeStatements.values()].flat().map((a) => [a.uri, attributeOf(a)]),
+  );
   const objects = new Map(
     [...objectStatements.values()].flat().map((o) => [o.uri, objectTypeOf(o)]),
   );
@@ -594,7 +634,7 @@ async function main() {
       return {
         ...kept,
         ...interpretation(
-          of(persons), statuses, of(deities), of(careers), of(benefactions), objects, of(relationships), of(communities), assessed, corrected,
+          of(persons), statuses, of(deities), of(careers), attributes, of(benefactions), objects, of(relationships), of(communities), assessed, corrected,
         ),
         assessment: assessed.get(`https://epigratlas.com/inscription/${row.id}`),
       };
@@ -609,6 +649,18 @@ async function main() {
     positionCanonical: vocab("positionCanonicals"),
     positionAbstract: vocab("positionAbstracts"),
     positionNormalized: vocab("positionNormalizeds"),
+    ...Object.fromEntries(
+      Object.entries(ATTRIBUTE_TYPE).map(([facet, type]) => [
+        facet,
+        uniqSorted(
+          rows.flatMap((r) => r.actors)
+            .flatMap((a) => a.positions ?? [])
+            .flatMap((p) => p.attributes ?? [])
+            .filter((a) => a.type === type)
+            .map((a) => a.value),
+        ),
+      ]),
+    ),
     benefactionType: vocab("benefactionTypes"),
     objectType: vocab("objectTypes"),
     relationshipType: vocab("relationshipTypes"),

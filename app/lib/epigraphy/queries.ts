@@ -15,6 +15,17 @@ export type SearchFilters = {
   positionCanonicals?: string[];
   positionAbstracts?: string[];
   positionNormalizeds?: string[];
+  // What the office is limited to (flamen *of Ammaedara*, *of Augustus*, *III*):
+  // one filter per type of epig:CareerAttributeType. They have to hold for the
+  // same office as the position filters above.
+  positionCommunities?: string[];
+  positionRegions?: string[];
+  positionUnits?: string[];
+  positionCults?: string[];
+  positionIterations?: string[];
+  positionStatuses?: string[];
+  positionDuties?: string[];
+  positionOthers?: string[];
   benefactionTypes?: string[];
   objectTypes?: string[];
   relationshipTypes?: string[];
@@ -53,6 +64,14 @@ export function hasAnyFilter(f: SearchFilters): boolean {
     nonEmpty(f.positionCanonicals) ||
     nonEmpty(f.positionAbstracts) ||
     nonEmpty(f.positionNormalizeds) ||
+    nonEmpty(f.positionCommunities) ||
+    nonEmpty(f.positionRegions) ||
+    nonEmpty(f.positionUnits) ||
+    nonEmpty(f.positionCults) ||
+    nonEmpty(f.positionIterations) ||
+    nonEmpty(f.positionStatuses) ||
+    nonEmpty(f.positionDuties) ||
+    nonEmpty(f.positionOthers) ||
     nonEmpty(f.benefactionTypes) ||
     nonEmpty(f.objectTypes) ||
     nonEmpty(f.relationshipTypes) ||

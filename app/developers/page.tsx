@@ -23,6 +23,7 @@ const PARAMETERS: [names: string, meaning: string][] = [
   ["nomen / cognomen", "氏族名・家族名"],
   ["status", "社会的身分"],
   ["position", "官職・役職（表記ゆれを統合）。position_abstract と position_normalized は統合前"],
+  ["position_community / _region / _unit / _cult / _iteration / _status / _duty / _other", "官職に付く限定（どの都市の・属州の・部隊の、誰の祭祀の、何回目の、就任の状態、管轄、その他）。position などと併せると、同じ 1 つの官職について成り立つものを返す。今のところ flamen にだけ記録がある"],
   ["benefaction / object", "恵与の種類・対象（対象は structure などの大分類でも、temple などの下位分類でも検索できる）"],
   ["relationship / is / has", "関係の種類・その人の立場（is=son は「誰かの息子」）・相手（has=son は「息子がいる」）"],
   ["community / deity", "共同体の種類・神名"],
