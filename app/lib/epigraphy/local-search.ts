@@ -79,6 +79,9 @@ export type BenefactionCost = {
   cost: number;
 };
 
+// `count` is the number of inscriptions that mention it.
+export type ContextLink = { path: string; label: string; count: number };
+
 // Row fields listing AI-extracted items, one label per item.
 export type ExtractedField =
   | "persons"
@@ -127,6 +130,11 @@ export type IndexRow = {
   // Fields of single items whose value was entered by a person, whatever the
   // item's status; ["*"] when that is the whole item. See CorrectionPill.
   itemCorrections?: Partial<Record<ExtractedField, Record<number, string[]>>>;
+  // Pages about the entities in context that single items mention: the office in
+  // its city for careers, the emperor in a certain period for persons.
+  itemContexts?: Partial<
+    Record<"careers" | "persons", Record<number, ContextLink[]>>
+  >;
   // External-database deep-links (EDCS, SIRAR, …) baked into the index from the
   // SPARQL endpoint. Absent on rows with no links and on older indexes.
   externalLinks?: ExternalLinkRow[];

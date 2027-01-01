@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import type { IndexRow } from "@/app/lib/epigraphy/local-search";
+import type { ContextLink, IndexRow } from "@/app/lib/epigraphy/local-search";
 import { useEditorUrl } from "@/app/lib/editor";
 import { RAG_ENABLED } from "@/app/lib/featureFlags";
 import { computeStats } from "@/app/lib/epigraphy/local-stats";
@@ -469,8 +469,9 @@ export default function EpigraphyInfoPanel({
                   notes={selectedRow.actors.map((a) => a.fullName)}
                   assessments={selectedRow.itemAssessments?.persons}
                   corrections={selectedRow.itemCorrections?.persons}
+                  contexts={selectedRow.itemContexts?.persons}
                 />
-                <ListBlock title="Career" items={selectedRow.careers} assessments={selectedRow.itemAssessments?.careers} corrections={selectedRow.itemCorrections?.careers} />
+                <ListBlock title="Career" items={selectedRow.careers} assessments={selectedRow.itemAssessments?.careers} corrections={selectedRow.itemCorrections?.careers} contexts={selectedRow.itemContexts?.careers} />
                 <ListBlock title="Benefactions" items={selectedRow.benefactions} assessments={selectedRow.itemAssessments?.benefactions} corrections={selectedRow.itemCorrections?.benefactions} />
                 <ListBlock title="Relationships" items={selectedRow.relationships} assessments={selectedRow.itemAssessments?.relationships} corrections={selectedRow.itemCorrections?.relationships} />
                 <ListBlock title="Communities" items={selectedRow.communities} assessments={selectedRow.itemAssessments?.communities} corrections={selectedRow.itemCorrections?.communities} />
@@ -794,6 +795,7 @@ function ListBlock({
   notes,
   assessments,
   corrections,
+  contexts,
 }: {
   title: string;
   items: string[];
@@ -803,11 +805,13 @@ function ListBlock({
   assessments?: Record<number, AssessmentStatus>;
   // By index in `items`: the fields a person corrected.
   corrections?: Record<number, string[]>;
+  // By index in `items`: pages about the office in its city, or the period.
+  contexts?: Record<number, ContextLink[]>;
 }) {
   if (!items || items.length === 0) return null;
   return (
-    // Start open when there are badges to see.
-    <details className="text-sm" open={!!assessments || !!corrections}>
+    // Start open when there are badges or links to see.
+    <details className="text-sm" open={!!assessments || !!corrections || !!contexts}>
       <summary className="cursor-pointer font-medium">
         {title} <span className="text-xs text-muted-foreground">({items.length})</span>
       </summary>
@@ -817,6 +821,18 @@ function ListBlock({
             {it}{" "}
             {assessments?.[i] && <AssessmentPills status={assessments[i]} />}{" "}
             {corrections?.[i] && <CorrectionPill fields={corrections[i]} />}
+            {contexts?.[i]?.map((c) => (
+              <a
+                key={c.path}
+                href={`/${c.path}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="All inscriptions that mention this"
+                className="mr-1 inline-block rounded border border-primary/40 px-1.5 text-primary hover:bg-primary/10"
+              >
+                {c.label} · {c.count} {c.count === 1 ? "inscription" : "inscriptions"}
+              </a>
+            ))}
             {notes?.[i] && (
               <div className="text-muted-foreground">{notes[i]}</div>
             )}

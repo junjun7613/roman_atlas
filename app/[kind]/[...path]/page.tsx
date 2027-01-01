@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import ContextView from "@/app/components/epigraphy/ContextView";
 import ResourceView from "@/app/components/epigraphy/ResourceView";
+import { contextTitle } from "@/app/lib/epigraphy/contexts";
+import { findContext } from "@/app/lib/epigraphy/context-index";
 import {
   inscriptionIdInUri,
   inscriptionPath,
@@ -15,11 +19,18 @@ const KINDS = new Set([
 
 type Props = { params: Promise<{ kind: string; path: string[] }> };
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { kind, path } = await params;
+  const context = findContext(kind, path);
+  return context ? { title: `${contextTitle(context)} — EpigrAtlas` } : {};
+}
+
 export default async function ResourcePage({ params }: Props) {
   const { kind, path } = await params;
   if (!KINDS.has(kind)) notFound();
   if (kind === "ontology") redirect(`${ONTOLOGY_DOCS}/epig.html`);
   const id = inscriptionIdInUri(path.join("/"));
   if (id) redirect(inscriptionPath(id));
-  return <ResourceView />;
+  const context = findContext(kind, path);
+  return context ? <ContextView context={context} /> : <ResourceView />;
 }

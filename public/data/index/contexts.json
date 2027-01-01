@@ -1,0 +1,3506 @@
+{
+ "generatedAt": "2027-01-01T09:11:46.948Z",
+ "contexts": [
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Ammaedara",
+   "label": "flamen perpetuus, Ammaedara",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Ammaedara",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/324665",
+    "lat": 35.56530426004397,
+    "lon": 8.455780822856436
+   },
+   "mentions": [
+    {
+     "id": "EDCS-04000002",
+     "place": "Annaba / Bone / Hippone, Ruines d' / Hippo Regius",
+     "lat": 36.8982165,
+     "lon": 7.7549272,
+     "person": "Titus Flavius Macer, son of Titus, of the Quirina tribe",
+     "text": "flamini perp(etuo) Ammaederensium"
+    },
+    {
+     "id": "EDCS-13001582",
+     "place": "Guelma / Calama",
+     "lat": 36.465251,
+     "lon": 7.431015,
+     "person": "Titus Flavius Macer, son of Titus, of the Quirina tribe",
+     "text": "flamini perpetuo Ammaedarensium"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flaminica_perpetua/Carthago",
+   "label": "flaminica perpetua, Carthago",
+   "office": "flaminica perpetua",
+   "place": {
+    "name": "Carthago",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/314921",
+    "lat": 36.853056,
+    "lon": 10.323056
+   },
+   "mentions": [
+    {
+     "id": "EDCS-15100014",
+     "place": "Akouda / Akkudah / Kalaa-Kebira / Gurza",
+     "lat": 35.8772601,
+     "lon": 10.552288,
+     "person": "Avidia Vitalis, daughter of Gaius",
+     "text": "flam(inica) perp(etua) coloniae C(oncordiae) I(uliae) K(arthaginis)"
+    },
+    {
+     "id": "EDCS-25501667",
+     "place": "Choud el-Batel / Schuhud el-Batal",
+     "person": "Peducaea Sextia, daughter of Quintus Peducaeus Spes",
+     "text": "flaminica perpe[tua K]arthaginiensium"
+    },
+    {
+     "id": "EDCS-05000794",
+     "place": "Sousse / Hadrumetum",
+     "lat": 35.828829,
+     "lon": 10.640525,
+     "person": "Avidia Vitalis, daughter of Gaius",
+     "text": "flam(inica) perp(etua) coloniae C(oncordiae) I(uliae) K(arthaginiensis)"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Thubunae",
+   "label": "flamen perpetuus, Thubunae",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Thubunae",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/334641",
+    "lat": 35.350421499999996,
+    "lon": 5.3501555
+   },
+   "mentions": [
+    {
+     "id": "EDCS-07400766",
+     "place": "Tobna / Tubunae",
+     "lat": 35.348461,
+     "lon": 5.345843,
+     "person": "Caius Iulius Victorinus",
+     "text": "fl(amen) p(er)p(etuus) municipii Thub(unensium)"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Zama_Regia/Augusti",
+   "label": "flamen perpetuus Augusti, Zama Regia",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Zama Regia",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/315267",
+    "lat": 36.11165479205391,
+    "lon": 9.285991236575232
+   },
+   "mentions": [
+    {
+     "id": "EDCS-08600881",
+     "place": "Zama / Jama / Djama / Al-Jamah / el-Char, Hr. / ech-Char, Hr. / Ech-Char / Soualem, Hr. / El-Lehs / Nafidat el-Zawamil / Nafidat az-Zawamil / Zama Regia",
+     "lat": 36.1121194,
+     "lon": 9.2858705,
+     "person": "[...]ius Caelianus",
+     "text": "fl(amen) Aug(usti) p(er)p(etuus) col(oniae) Zam(ensium) Reg(iorum)"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen/Carthago/Titus",
+   "label": "flamen divi Titi, Carthago",
+   "office": "flamen",
+   "place": {
+    "name": "Carthago",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/314921",
+    "lat": 36.853056,
+    "lon": 10.323056
+   },
+   "cult": "Titus",
+   "mentions": [
+    {
+     "id": "EDCS-08600960",
+     "place": "Khasbat, Hr. / el-Kasba, Hr. / al-Kasbat, Hr. / Thuburbo Maius",
+     "lat": 36.400355,
+     "lon": 9.9039905,
+     "datingFrom": 176,
+     "datingTo": 180,
+     "person": "Publius Attius Annianus Iulianus",
+     "text": "flam(ini) divi Titi"
+    },
+    {
+     "id": "EDCS-10300607",
+     "place": "Khasbat, Hr. / el-Kasba, Hr. / al-Kasbat, Hr. / Thuburbo Maius",
+     "lat": 36.400355,
+     "lon": 9.9039905,
+     "datingFrom": 176,
+     "datingTo": 180,
+     "person": "Publius Attius Extricationo, son of Publius, of the Arnensis tribe",
+     "text": "flam(ini) divi Titi"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Thysdrus",
+   "label": "flamen perpetuus, Thysdrus",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Thysdrus",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/324835",
+    "lat": 35.2960575,
+    "lon": 10.707584
+   },
+   "mentions": [
+    {
+     "id": "EDCS-08901192",
+     "place": "Timgad / Thamugadi",
+     "lat": 35.4938565,
+     "lon": 6.4705695,
+     "datingFrom": 241,
+     "datingTo": 280,
+     "person": "Publius Iulius Liberalis, son of Publius, of the Papirian tribe",
+     "text": "f(lamen) p(erpetuus) in col(onia) Thysdritana"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen/Africa_Proconsularis/Augusti",
+   "label": "flamen Augusti, Africa Proconsularis",
+   "office": "flamen",
+   "place": {
+    "name": "Africa Proconsularis",
+    "type": "province",
+    "pleiades": "https://pleiades.stoa.org/places/981504"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-10300894",
+     "place": "Hammam Darradji / Hammam Derradji / Bulla Regia",
+     "lat": 36.557824,
+     "lon": 8.7523295,
+     "datingFrom": 1,
+     "datingTo": 100,
+     "person": "Lucius Iulius Cerealis, son of Lucius, of the Quirina tribe",
+     "text": "flam(en) Aug(usti) provinciae [A]fric(ae)"
+    },
+    {
+     "id": "EDCS-23600601",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "datingFrom": 160,
+     "datingTo": 161,
+     "person": "Gaius Iulius Crescens",
+     "text": "flamen Aug(usti) provinciae Africae"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Thullium",
+   "label": "flamen perpetuus, Thullium",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Thullium",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/315224",
+    "lat": 36.654674,
+    "lon": 8.04749
+   },
+   "mentions": [
+    {
+     "id": "EDCS-13001440",
+     "place": "Ksar Beni Fredj / Ben Fredj / Kef beni Fredj / Thullium",
+     "lat": 36.666667,
+     "lon": 8.066667,
+     "person": "Caius Iulius Getulus",
+     "text": "flam(en) perp(etuus)"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen/Cirta",
+   "label": "flamen, Cirta",
+   "office": "flamen",
+   "place": {
+    "name": "Cirta",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/305064",
+    "lat": 36.36811466666666,
+    "lon": 6.613302666666667
+   },
+   "mentions": [
+    {
+     "id": "EDCS-13002070",
+     "place": "Constantine / Bordj Saguiet er Roum / Cirta",
+     "lat": 36.364519,
+     "lon": 6.60826,
+     "person": "Marcus Coculnius Quintillianus, son of Sextus, of the Quirina tribe",
+     "text": "flamen"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Thibilis",
+   "label": "flamen perpetuus, Thibilis",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Thibilis",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/305165",
+    "lat": 36.382566999999995,
+    "lon": 7.250033
+   },
+   "mentions": [
+    {
+     "id": "EDCS-13100083",
+     "place": "Sellaoua Announa / Salaoua Announa / El Announa / Thibilis",
+     "lat": 36.3867677,
+     "lon": 7.250702,
+     "person": "Lucius Brussius Hospes, son of Quintus, of the Quirina tribe",
+     "text": "fl(amen) perp(etuus) Thibilitanorum"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Calama",
+   "label": "flamen perpetuus, Calama",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Calama",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/305039",
+    "lat": 36.4643305,
+    "lon": 7.427677
+   },
+   "mentions": [
+    {
+     "id": "EDCS-13302472",
+     "place": "Ain Nechma / Thabarbusis",
+     "lat": 37.054332,
+     "lon": 7.240989,
+     "person": "Quintus Flavius Lappianus",
+     "text": "fl(amen) p(er)p(etuo) municipii Kalamensium"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Thamugadi",
+   "label": "flamen perpetuus, Thamugadi",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Thamugadi",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/334636",
+    "lat": 35.4852165,
+    "lon": 6.4682224999999995
+   },
+   "mentions": [
+    {
+     "id": "EDCS-13600163",
+     "place": "Timgad / Thamugadi",
+     "lat": 35.4938565,
+     "lon": 6.4705695,
+     "person": "Titus Aelius Silvanus",
+     "text": "flam(en) perp(etuus) coloniae Thamug(adensium)"
+    },
+    {
+     "id": "EDCS-20100233",
+     "place": "Timgad / Thamugadi",
+     "lat": 35.4938565,
+     "lon": 6.4705695,
+     "person": "Quintus Sulpicius Licinius Felix, son of Lucius, of the Papirian tribe",
+     "text": "fl(amen) p(erpetuus) in splendi/[d]issimis civita/[t]ib(us) duabus col(oniae) [Th]amug(adensium) et mu/[n]icipi(i) Lambae/sitani"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flaminica_perpetua/Thelepte",
+   "label": "flaminica perpetua, Thelepte",
+   "office": "flaminica perpetua",
+   "place": {
+    "name": "Thelepte",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/324828",
+    "lat": 34.978743,
+    "lon": 8.595226
+   },
+   "mentions": [
+    {
+     "id": "EDCS-14900165",
+     "place": "Kasserine / El-Qasrain / Al-Qasrain / Al-Qasrayn / Gasrin / Gassrin / Cillium",
+     "lat": 35.1691517,
+     "lon": 8.8364635,
+     "datingFrom": 151,
+     "datingTo": 170,
+     "person": "Flavia Pacata, daughter of Titus",
+     "text": "flaminicae perp(etuae) col(oniae) Thelept(ae)"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Chusira",
+   "label": "flamen perpetuus, Chusira",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Chusira",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/324693",
+    "lat": 35.81447,
+    "lon": 9.364815
+   },
+   "mentions": [
+    {
+     "id": "EDCS-15400822",
+     "place": "Kasra / Kesra / Kissera / Chusira",
+     "lat": 35.8140729,
+     "lon": 9.3652272,
+     "datingFrom": 70,
+     "datingTo": 71,
+     "person": "Saturninus, son of Muthunnsacho",
+     "text": "flamen perpetuus"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flaminica_perpetua/Vallis",
+   "label": "flaminica perpetua, Vallis",
+   "office": "flaminica perpetua",
+   "place": {
+    "name": "Vallis",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/315254",
+    "lat": 36.6248409,
+    "lon": 9.7466495
+   },
+   "mentions": [
+    {
+     "id": "EDCS-17701153",
+     "place": "Zawiyat Madyan / Vallis",
+     "lat": 36.767666,
+     "lon": 9.088944,
+     "person": "Vettia Quinta, daughter of Quintus",
+     "text": "flaminica perpetua municipii Vallitani"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Thignica",
+   "label": "flamen perpetuus, Thignica",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Thignica",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/315207",
+    "lat": 36.523742583162885,
+    "lon": 9.361830292498812
+   },
+   "mentions": [
+    {
+     "id": "EDCS-17701286",
+     "place": "Ain Tounga / Thignica",
+     "lat": 36.5226969,
+     "lon": 9.3576462,
+     "person": "flamen perpetuus",
+     "text": "[flam(en) perpe]t(uus) utriusque [partis civitatis Thignicensis]"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Thignica/Augusti",
+   "label": "flamen perpetuus Augusti, Thignica",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Thignica",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/315207",
+    "lat": 36.523742583162885,
+    "lon": 9.361830292498812
+   },
+   "mentions": [
+    {
+     "id": "EDCS-17701290",
+     "place": "Ain Tounga / Thignica",
+     "lat": 36.5226969,
+     "lon": 9.3576462,
+     "person": "Gaius Memmius Felix",
+     "text": "flamini Aug(usti) perp(etuo) utriusque partis civitatis Thignicensis"
+    },
+    {
+     "id": "EDCS-17701290",
+     "place": "Ain Tounga / Thignica",
+     "lat": 36.5226969,
+     "lon": 9.3576462,
+     "person": "Gaius Memmius Fortunatus",
+     "text": "flam(en) Aug(usti) perp(etuus) utrius{us}que partis civitatis Thignicensis"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen/Carthago/Augustus",
+   "label": "flamen divi Augusti, Carthago",
+   "office": "flamen",
+   "place": {
+    "name": "Carthago",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/314921",
+    "lat": 36.853056,
+    "lon": 10.323056
+   },
+   "cult": "Augustus",
+   "mentions": [
+    {
+     "id": "EDCS-17900405",
+     "place": "Dougga / Thugga",
+     "lat": 36.4234669,
+     "lon": 9.21869726,
+     "person": "Lucius Marcius Simplex, son of Quintus, of the Arnensis tribe",
+     "text": "flami[ni] [divi Au]g(usti) c(oloniae) I(uliae) K(arthaginis)"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Lambaesis",
+   "label": "flamen perpetuus, Lambaesis",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Lambaesis",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/334570",
+    "lat": 35.48966423097267,
+    "lon": 6.254841051015733
+   },
+   "mentions": [
+    {
+     "id": "EDCS-20800606",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "person": "Publius Aelius Menecraten Florianus",
+     "text": "fl(amen) p(er)p(etuum) m(unicipii) L(ambaesis)"
+    },
+    {
+     "id": "EDCS-20100233",
+     "place": "Timgad / Thamugadi",
+     "lat": 35.4938565,
+     "lon": 6.4705695,
+     "person": "Quintus Sulpicius Licinius Felix, son of Lucius, of the Papirian tribe",
+     "text": "fl(amen) p(erpetuus) in splendi/[d]issimis civita/[t]ib(us) duabus col(oniae) [Th]amug(adensium) et mu/[n]icipi(i) Lambae/sitani"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flaminica_perpetua/Leptis_Magna",
+   "label": "flaminica perpetua, Leptis Magna",
+   "office": "flaminica perpetua",
+   "place": {
+    "name": "Leptis Magna",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/344448",
+    "lat": 32.636447832647285,
+    "lon": 14.297093517366152
+   },
+   "mentions": [
+    {
+     "id": "EDCS-24200114",
+     "place": "Lamta / Lamtah / Lemta / Dhahret Slama / Soukine / Sokrine, Hr. / Lepcis Minor",
+     "lat": 35.6753306,
+     "lon": 10.8809373,
+     "person": "Marcia Pompeiana Caesariensis, daughter of Sextus",
+     "text": "flaminica perpetua Leptitana"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Carthago",
+   "label": "flamen perpetuus, Carthago",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Carthago",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/314921",
+    "lat": 36.853056,
+    "lon": 10.323056
+   },
+   "mentions": [
+    {
+     "id": "EDCS-25000990",
+     "place": "Chouegoui / Chouggui, Hr. / Chouiggui / Thubba",
+     "lat": 36.878082,
+     "lon": 9.801327,
+     "person": "Publius Cluvius Felix Tertullianus(?)",
+     "text": "fl(amen) p(erpetuo) col(oniae) Iul(iae) A(ureliae?) A(ntoninianae?) [Karthaginis(?)]"
+    },
+    {
+     "id": "EDCS-25601761",
+     "place": "Douemis, Hr. / Dawamis, Hr. ad / Duemis / Duamis / ed-Duamis, Hr. / Gebel el-Douemis / Jabal al-Duwaymis / Uchi Maius",
+     "lat": 36.4109475,
+     "lon": 9.0840653,
+     "person": "Unknown",
+     "text": "flam(en?) perp(etuus) c(oloniae) C(oncordiae) I(uliae) K(arthaginis)"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen/Sigus/Septimius_Severus",
+   "label": "flamen divi Severi, Sigus",
+   "office": "flamen",
+   "place": {
+    "name": "Sigus",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/305150",
+    "lat": 36.122312,
+    "lon": 6.78528
+   },
+   "cult": "Septimius Severus",
+   "mentions": [
+    {
+     "id": "EDCS-25600391",
+     "place": "Bouhadjar / Bou Hadjar / Sigus",
+     "lat": 36.5034174,
+     "lon": 8.1060862,
+     "person": "Quintus Tadius Victor, son of Quintus, of the Quirina tribe",
+     "text": "flamoni(i) divi Severi castelli Siguitani"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flaminica/Thuburnica",
+   "label": "flaminica, Thuburnica",
+   "office": "flaminica",
+   "place": {
+    "name": "Thuburnica",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/315221",
+    "lat": 36.527541,
+    "lon": 8.4612665
+   },
+   "mentions": [
+    {
+     "id": "EDCS-25601027",
+     "place": "Sidi Ali bel Kassem / Sidi Ali Belkacem / Sidi Ali Belkassem, Hr. / Sidi Ali Ben Kassem / Thuburnica",
+     "lat": 36.526159,
+     "lon": 8.467818,
+     "person": "Lucilia Cale",
+     "text": "flam(inica) col(oniae) Thub(urnicensium)"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Carthago/Augusti",
+   "label": "flamen perpetuus Augusti, Carthago",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Carthago",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/314921",
+    "lat": 36.853056,
+    "lon": 10.323056
+   },
+   "mentions": [
+    {
+     "id": "EDCS-25601222",
+     "place": "Dougga / Thugga",
+     "lat": 36.4234669,
+     "lon": 9.21869726,
+     "datingFrom": 36,
+     "datingTo": 37,
+     "person": "Marcus Licinius Rufus",
+     "text": "flam(en) perp(etuus) Aug(usti) c(oloniae) C(oncordiae) I(uliae) K(arthaginis)"
+    },
+    {
+     "id": "EDCS-25601292",
+     "place": "Dougga / Thugga",
+     "lat": 36.4234669,
+     "lon": 9.21869726,
+     "person": "Marcus Licinius Rufus",
+     "text": "[flam(en) pe]rpet(uus) Aug(usti) c(oloniae) C(oncordiae) I(uliae) [Kart(haginis)]"
+    },
+    {
+     "id": "EDCS-26000923",
+     "place": "Dougga / Thugga",
+     "lat": 36.4234669,
+     "lon": 9.21869726,
+     "datingFrom": 54,
+     "datingTo": 54,
+     "person": "Marcus Licinius Rufus",
+     "text": "flam(ini) perp(etuo) Aug(usti) c(oloniae) C(oncordiae) I(uliae) K(arthaginis)"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen/Carthago/Vespasianus",
+   "label": "flamen divi Vespasiani, Carthago",
+   "office": "flamen",
+   "place": {
+    "name": "Carthago",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/314921",
+    "lat": 36.853056,
+    "lon": 10.323056
+   },
+   "cult": "Vespasian",
+   "mentions": [
+    {
+     "id": "EDCS-25601293",
+     "place": "Dougga / Thugga",
+     "lat": 36.4234669,
+     "lon": 9.21869726,
+     "person": "Gaius Marcius Clemens, son of Quintus, of the Arnensis tribe",
+     "text": "flamini divi Vespasiani c(oloniae) I(uliae) K(arthaginis)"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen/Thysdrus/Augusti",
+   "label": "flamen Augusti, Thysdrus",
+   "office": "flamen",
+   "place": {
+    "name": "Thysdrus",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/324835",
+    "lat": 35.2960575,
+    "lon": 10.707584
+   },
+   "mentions": [
+    {
+     "id": "EDCS-26400650",
+     "place": "El Jem / El Djem / Al Jamm / Thysdrus",
+     "lat": 35.2966474,
+     "lon": 10.7126913,
+     "datingFrom": 231,
+     "datingTo": 240,
+     "person": "Lucius Egnatuleius Sabinus, son of Publius, of the Galeria tribe",
+     "text": "flam(ini) Aug(usti) c[ol(oniae) Thysdritanae]"
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "path": "eic/position/flamen_perpetuus/Limisa/Augusti",
+   "label": "flamen perpetuus Augusti, Limisa",
+   "office": "flamen perpetuus",
+   "place": {
+    "name": "Limisa",
+    "type": "city",
+    "pleiades": "https://pleiades.stoa.org/places/315063",
+    "lat": 36.03511686835464,
+    "lon": 9.691418238365944
+   },
+   "mentions": [
+    {
+     "id": "EDCS-33500455",
+     "place": "Ksar Limsa / Ksar Lemsa / Qasr Lemsa / Limisa",
+     "lat": 36.0359204,
+     "lon": 9.6917636,
+     "datingFrom": 231,
+     "datingTo": 270,
+     "person": "Lucius Iunius Proculus Felicianus",
+     "text": "flam(en) Aug(usti) perp(etuus) municipii Limisens(ium)"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/cos_II",
+   "label": "cos. II",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/cos_III",
+    "label": "cos. III"
+   },
+   "time": {
+    "dateSince": "0194-01-01",
+    "dateUntil": "0201-12-31",
+    "note": "碑文が COS II と刻みうる期間。在職は194年のみで、195年以降は在職後の言及継続"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-06000941",
+     "place": "Abu Nujaym / Chol / Bu Njem / Bou-Ngem / Gholaia / Golas",
+     "lat": 30.581648,
+     "lon": 15.395789,
+     "datingFrom": 201,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pert(inax) Aug(ustus)"
+    },
+    {
+     "id": "EDCS-09300556",
+     "place": "Abu Nujaym / Chol / Bu Njem / Bou-Ngem / Gholaia / Golas",
+     "lat": 30.581648,
+     "lon": 15.395789,
+     "datingFrom": 201,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax"
+    },
+    {
+     "id": "EDCS-14200131",
+     "place": "Abu Nujaym / Chol / Bu Njem / Bou-Ngem / Gholaia / Golas",
+     "lat": 30.581648,
+     "lon": 15.395789,
+     "datingFrom": 201,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-22000652",
+     "place": "Abu Nujaym / Chol / Bu Njem / Bou-Ngem / Gholaia / Golas",
+     "lat": 30.581648,
+     "lon": 15.395789,
+     "datingFrom": 201,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pert(inax) Aug(ustus)"
+    },
+    {
+     "id": "EDCS-00000229",
+     "place": "Ain Jezza / Djezza / Zezza / Aubuzza / Sibus",
+     "lat": 35.952388,
+     "lon": 8.598432,
+     "datingFrom": 194,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-24501138",
+     "place": "Aine el Asker / Rdir el-Soltan / Rdir-es-Soltan / Sutunurca",
+     "lat": 36.5749807,
+     "lon": 9.9933221,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-06000377",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 197,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-06000378",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-06000379",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-06000380",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 199,
+     "datingTo": 200,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus max(imus)"
+    },
+    {
+     "id": "EDCS-06000381",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 200,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-06000382",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 200,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-06000406",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 200,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-59900138",
+     "place": "Annaba / Bone / Hippone, Ruines d' / Hippo Regius",
+     "lat": 36.8982165,
+     "lon": 7.7549272,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Sept(imius) Severus Pertinax"
+    },
+    {
+     "id": "EDCS-26500697",
+     "place": "Beja / Bajah / Bedja / Ain Sabbah, Hr. / Ayn as-Sabbah / Vaga",
+     "lat": 36.7270373,
+     "lon": 9.1814915,
+     "datingFrom": 197,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius S[everus Pius Pertinax Aug(ustus)]"
+    },
+    {
+     "id": "EDCS-25600072",
+     "place": "Bouchegouf / Zattara",
+     "lat": 36.4704821,
+     "lon": 7.7290561,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-25300092",
+     "place": "Dawwar Bed / Bedd, Hr. / Medd, Hr. / Avedda",
+     "lat": 36.8,
+     "lon": 9.583333,
+     "datingFrom": 196,
+     "datingTo": 196,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Parth(icus) Arabicus Parth(icus) Adiabenicus"
+    },
+    {
+     "id": "EDCS-24700310",
+     "place": "Douemis, Hr. / Dawamis, Hr. ad / Duemis / Duamis / ed-Duamis, Hr. / Gebel el-Douemis / Jabal al-Duwaymis / Uchi Maius",
+     "lat": 36.4109475,
+     "lon": 9.0840653,
+     "datingFrom": 197,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caes(ari) L(ucio) Septimio Severo Pio Pert<i=E>naci Aug(usto) Parthico Arabico Parthico Adiabenico"
+    },
+    {
+     "id": "EDCS-24700311",
+     "place": "Douemis, Hr. / Dawamis, Hr. ad / Duemis / Duamis / ed-Duamis, Hr. / Gebel el-Douemis / Jabal al-Duwaymis / Uchi Maius",
+     "lat": 36.4109475,
+     "lon": 9.0840653,
+     "datingFrom": 197,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Sep]timio Severo Pio Perti[nac]i Arabico A<di=Z>abenico Aug(usto)"
+    },
+    {
+     "id": "EDCS-17900393",
+     "place": "Dougga / Thugga",
+     "lat": 36.4234669,
+     "lon": 9.21869726,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caesar L(ucius) Septimius Severus Pertinax Aug(ustus) Parthicus Arabicus Parthicus Adiabenicus"
+    },
+    {
+     "id": "EDCS-25100370",
+     "place": "Duemis, Hr. / Saia Maior",
+     "lat": 35.6611,
+     "lon": 9.74639,
+     "datingFrom": 195,
+     "datingTo": 196,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax Aug(ustus) Arabicus Adiabenicus"
+    },
+    {
+     "id": "EDCS-04901051",
+     "place": "El-Saluqiyah / As-Saluqiyah / Slouguia / Sloughia / Chidibbia",
+     "lat": 36.5803955,
+     "lon": 9.5112152,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiabenicus"
+    },
+    {
+     "id": "EDCS-17701205",
+     "place": "El-Saluqiyah / As-Saluqiyah / Slouguia / Sloughia / Chidibbia",
+     "lat": 36.5803955,
+     "lon": 9.5112152,
+     "datingFrom": 195,
+     "datingTo": 196,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo [Pio] Pertinaci Aug(usto) Arab(ico) [Adiabe]n(ico)"
+    },
+    {
+     "id": "EDCS-27600092",
+     "place": "El Iudi",
+     "datingFrom": 218,
+     "datingTo": 218,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Felix Aug(ustus)"
+    },
+    {
+     "id": "EDCS-25100387",
+     "place": "Hammam Darradji / Hammam Derradji / Bulla Regia",
+     "lat": 36.557824,
+     "lon": 8.7523295,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus"
+    },
+    {
+     "id": "EDCS-34200080",
+     "place": "Hammam Darradji / Hammam Derradji / Bulla Regia",
+     "lat": 36.557824,
+     "lon": 8.7523295,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caes(ari) L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arabico Adiabenico Parthico max(imo)"
+    },
+    {
+     "id": "EDCS-14900306",
+     "place": "Haydrah / Haidra / Hidra / Ammaedara",
+     "lat": 35.5654145,
+     "lon": 8.4460507,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caes(ari) L(ucio) Septimio Severo Pertinaci Aug(usto)"
+    },
+    {
+     "id": "EDCS-25001434",
+     "place": "Khanguet El Hojjej / Khangat el-Hadjaj / Khanqat al Hajjaj / Bou Baker / Bu Beker / Khannguet el Hajaj / Neferis",
+     "lat": 36.6164806,
+     "lon": 10.4071917,
+     "datingFrom": 195,
+     "datingTo": 196,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-33500451",
+     "place": "Ksar Limsa / Ksar Lemsa / Qasr Lemsa / Limisa",
+     "lat": 36.0359204,
+     "lon": 9.6917636,
+     "datingFrom": 194,
+     "datingTo": 194,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pertinaci Aug(usto)"
+    },
+    {
+     "id": "EDCS-04000806",
+     "place": "M'Daourouch / Mdaourouch / Madauros / Madaurus",
+     "lat": 36.0773091,
+     "lon": 7.8212383,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Per[tinax] Aug(ustus) Arabicus Adia[benicus]"
+    },
+    {
+     "id": "EDCS-23200447",
+     "place": "Maktar / Makthar / Mactar / Makthars / Mactaris",
+     "lat": 35.8571565,
+     "lon": 9.2014433,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-25900109",
+     "place": "Medeina, Hr. / Mdeina / Mada'inah / Althiburos",
+     "lat": 35.8879032,
+     "lon": 8.82952745,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus"
+    },
+    {
+     "id": "EDCS-26500908",
+     "place": "Oudna, Hr. / Udhnah / Uthina",
+     "lat": 36.60005,
+     "lon": 10.1820304,
+     "datingFrom": 197,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiab(enicus) Parth(icus) max(imus)"
+    },
+    {
+     "id": "EDCS-09400688",
+     "place": "Remada / Tillibari",
+     "lat": 32.3153893,
+     "lon": 10.3962005,
+     "datingFrom": 196,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Sep[timius S]ev[erus Per]tinax"
+    },
+    {
+     "id": "EDCS-06000039",
+     "place": "Sabratah / Sabrata / Siburata / Sabratha",
+     "lat": 32.7906211,
+     "lon": 12.4826746,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-10300270",
+     "place": "Sbeitla / Subaytilah / el-Ouara, Hr. / Oued Cheria / Oued ech-Cheraya / Scheria / Sufetula",
+     "lat": 35.232803,
+     "lon": 9.12284876,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-24501470",
+     "place": "Seheli, Hr. / Civitas Saraditana",
+     "lat": 36.092496,
+     "lon": 9.601684,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Piio Pertinaci Aug(usto) Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-03700794",
+     "place": "Sidi Amara, Hr. / el-Khima, Hr. / Khima, Hr. / Agger",
+     "lat": 35.8626025,
+     "lon": 9.5156285,
+     "datingFrom": 196,
+     "datingTo": 196,
+     "person": "Septimius Severus",
+     "text": "L(uci) Septimi Severi Pii Pertinacis Aug(usti) Arabici Adiab(enici)"
+    },
+    {
+     "id": "EDCS-23500072",
+     "place": "Sidi Amar / Zurich",
+     "lat": 36.5424676,
+     "lon": 2.3058921,
+     "datingFrom": 194,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertina<c=G>i Aug(ustus)"
+    },
+    {
+     "id": "EDCS-15600853",
+     "place": "Sidi Naoui / Sidi Naui",
+     "lat": 36.249239,
+     "lon": 9.786979,
+     "datingFrom": 195,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-10300632",
+     "place": "Sidi Soltan, Hr. / Sidi Soltane",
+     "lat": 35.696945,
+     "lon": 9.000833,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiab(enicus) Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-15600876",
+     "place": "Tarf ech Chena / Apisa Maius",
+     "lat": 36.343341,
+     "lon": 9.711194,
+     "datingFrom": 201,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-46300018",
+     "place": "Teboursouk / Tabursuq / Thibursicum Bure",
+     "lat": 36.4577882,
+     "lon": 9.24585752,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax Aug(ustus) Arab(icus) Adiab(enicus)"
+    },
+    {
+     "id": "EDCS-27800149",
+     "place": "Thibar / Tibar / Belloum / Thibaris",
+     "lat": 36.5224445,
+     "lon": 9.1059907,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-08600909",
+     "place": "Zama / Jama / Djama / Al-Jamah / el-Char, Hr. / ech-Char, Hr. / Ech-Char / Soualem, Hr. / El-Lehs / Nafidat el-Zawamil / Nafidat az-Zawamil / Zama Regia",
+     "lat": 36.1121194,
+     "lon": 9.2858705,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Sep]timius Severus [Pertina]x"
+    },
+    {
+     "id": "EDCS-08600910",
+     "place": "Zama / Jama / Djama / Al-Jamah / el-Char, Hr. / ech-Char, Hr. / Ech-Char / Soualem, Hr. / El-Lehs / Nafidat el-Zawamil / Nafidat az-Zawamil / Zama Regia",
+     "lat": 36.1121194,
+     "lon": 9.2858705,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax"
+    },
+    {
+     "id": "EDCS-16100285",
+     "place": "Ain Zana / Ain Beda / Mergueb el-Zana / Mergueb ez-Zana / Diana Veteranorum",
+     "lat": 35.7798226,
+     "lon": 6.0774643,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Ca[es(ari) L(ucio) Septi]mio Severo Pio Per[tin]aci Aug(usto) Arab(ico) Adiab(enico) [Pa]rth(ico) max(imo) p(atri) p(atriae) pont(ifici) max(imo)"
+    },
+    {
+     "id": "EDCS-23100425",
+     "place": "Ain Zana / Ain Beda / Mergueb el-Zana / Mergueb ez-Zana / Diana Veteranorum",
+     "lat": 35.7798226,
+     "lon": 6.0774643,
+     "datingFrom": 197,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caes(ari) L(ucio) Sep[timio] Severo Pio Perti[naci] Aug(usto)"
+    },
+    {
+     "id": "EDCS-23100427",
+     "place": "Ain Zana / Ain Beda / Mergueb el-Zana / Mergueb ez-Zana / Diana Veteranorum",
+     "lat": 35.7798226,
+     "lon": 6.0774643,
+     "datingFrom": 200,
+     "datingTo": 200,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-25600060",
+     "place": "Ain el Bordj / 'Ain el Bordj / Tigisis",
+     "lat": 36.1080488,
+     "lon": 6.9450688,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax"
+    },
+    {
+     "id": "EDCS-16201714",
+     "place": "Benyahia Abderrahmane / Gens Suburburum Colonorum",
+     "lat": 36.2318999,
+     "lon": 6.0131897,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Par(thicus) max(imus)"
+    },
+    {
+     "id": "EDCS-23600642",
+     "place": "Benyahia Abderrahmane / Gens Suburburum Colonorum",
+     "lat": 36.2318999,
+     "lon": 6.0131897,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo [Pio] Pertin(aci) Aug(usto) Arab(ico) Adia[b(enico)] Part(hico)"
+    },
+    {
+     "id": "EDCS-09701274",
+     "place": "Bordj el Ksar / Sila",
+     "lat": 36.0831305,
+     "lon": 6.7256625,
+     "datingFrom": 196,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus"
+    },
+    {
+     "id": "EDCS-13900157",
+     "place": "Bordj el Ksar / Sila",
+     "lat": 36.0831305,
+     "lon": 6.7256625,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus"
+    },
+    {
+     "id": "EDCS-13900158",
+     "place": "Bordj el Ksar / Sila",
+     "lat": 36.0831305,
+     "lon": 6.7256625,
+     "person": "Septimius Severus",
+     "text": "L. Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-13900159",
+     "place": "Bordj el Ksar / Sila",
+     "lat": 36.0831305,
+     "lon": 6.7256625,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax"
+    },
+    {
+     "id": "EDCS-24100246",
+     "place": "Bouhadjar / Bou Hadjar / Sigus",
+     "lat": 36.5034174,
+     "lon": 8.1060862,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-13002024",
+     "place": "Constantine / Bordj Saguiet er Roum / Cirta",
+     "lat": 36.364519,
+     "lon": 6.60826,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus"
+    },
+    {
+     "id": "EDCS-13002027",
+     "place": "Constantine / Bordj Saguiet er Roum / Cirta",
+     "lat": 36.364519,
+     "lon": 6.60826,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-13003278",
+     "place": "Constantine / Bordj Saguiet er Roum / Cirta",
+     "lat": 36.364519,
+     "lon": 6.60826,
+     "datingFrom": 196,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Sev[erus Perti]nax"
+    },
+    {
+     "id": "EDCS-23100197",
+     "place": "Diba, Hr. / Ksar Kalaba / Gibba",
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caes(ari) L(ucio) Septimio Severo Pertinaci Aug(usto) Arabico Adab{i}enico"
+    },
+    {
+     "id": "EDCS-23100198",
+     "place": "Diba, Hr. / Ksar Kalaba / Gibba",
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) C(aesari) L(ucio) Septimio Severo Pertin[a]ci Aug(usto) Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-16201712",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax"
+    },
+    {
+     "id": "EDCS-23600005",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius S[everus] Pertinax"
+    },
+    {
+     "id": "EDCS-23600006",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius [Pertinax Aug(ustus)]"
+    },
+    {
+     "id": "EDCS-23600007",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Se[vero Pio] Pertinace Aug(usto)"
+    },
+    {
+     "id": "EDCS-66300009",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-23701276",
+     "place": "El Malha / Uzelis",
+     "lat": 36.3773985,
+     "lon": 6.381765,
+     "datingFrom": 201,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L. Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-09801870",
+     "place": "El Meraba / Kherba / Khorba Beni Welban / Castellum Celtianum / Celtianis",
+     "lat": 36.838344,
+     "lon": 6.588689,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Sept]im[io Severo Pio Perti]naci Aug(usto)"
+    },
+    {
+     "id": "EDCS-13003437",
+     "place": "El Meraba / Kherba / Khorba Beni Welban / Castellum Celtianum / Celtianis",
+     "lat": 36.838344,
+     "lon": 6.588689,
+     "datingFrom": 196,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiab(enicus)"
+    },
+    {
+     "id": "EDCS-04000345",
+     "place": "Khemissa / Khamissa, Hr. / Thubursicu Numidarum",
+     "lat": 36.1948087,
+     "lon": 7.6514541,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius [Pertinax Au]g(ustus) Arabicus Adiabenicus Parthicus"
+    },
+    {
+     "id": "EDCS-13700362",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caesar L(ucius) Septimius Severus Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-20300131",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "datingFrom": 197,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-24800705",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax"
+    },
+    {
+     "id": "EDCS-74700670",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "datingFrom": 197,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-83900472",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-23700920",
+     "place": "Mechtet 'Ain Hallouf / Castellum Arsacalitanum",
+     "lat": 36.684105,
+     "lon": 6.78125,
+     "datingFrom": 197,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimi[o] [Severo Pio Pertinaci Aug(usto)] Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-15200098",
+     "place": "Messaad / Messad / Castellum Dimmidi",
+     "lat": 34.1538348,
+     "lon": 3.4958059,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-24900588",
+     "place": "Messaad / Messad / Castellum Dimmidi",
+     "lat": 34.1538348,
+     "lon": 3.4958059,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adi]ab(enicus) Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-59700183",
+     "place": "Messaad / Messad / Castellum Dimmidi",
+     "lat": 34.1538348,
+     "lon": 3.4958059,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-13003603",
+     "place": "Nechaa er Rihane",
+     "lat": 36.615555,
+     "lon": 8.394722,
+     "datingFrom": 197,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-16201963",
+     "place": "Sidi Ali bou Jenoun / Sidi Ali bou Djenoun / Banasa",
+     "lat": 34.6022962,
+     "lon": -6.1151469,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Sep(timio) S[evero Pi]o Pert(inaci) Aug(usto) Ger(manico) Sar(matico) Arabico Adiabenic[o]"
+    },
+    {
+     "id": "EDCS-22300035",
+     "place": "Saida / Sayda / Bustan el-Sheikh / Bostan esh-Sheikh / Sidon",
+     "lat": 33.5618345,
+     "lon": 35.3780338,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-22300036",
+     "place": "Saida / Sayda / Bustan el-Sheikh / Bostan esh-Sheikh / Sidon",
+     "lat": 33.5618345,
+     "lon": 35.3780338,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-22300037",
+     "place": "Saida / Sayda / Bustan el-Sheikh / Bostan esh-Sheikh / Sidon",
+     "lat": 33.5618345,
+     "lon": 35.3780338,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septim(ius) [Severus] Pius P[ertinax Aug(ustus)] Arabicus A[diabenicus] Parthicus m(aximus)"
+    },
+    {
+     "id": "EDCS-22300038",
+     "place": "Saida / Sayda / Bustan el-Sheikh / Bostan esh-Sheikh / Sidon",
+     "lat": 33.5618345,
+     "lon": 35.3780338,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-22300039",
+     "place": "Saida / Sayda / Bustan el-Sheikh / Bostan esh-Sheikh / Sidon",
+     "lat": 33.5618345,
+     "lon": 35.3780338,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) [Septimius Se]v[erus Pius Per]t[inax] [Aug(ustus)]"
+    },
+    {
+     "id": "EDCS-13003069",
+     "place": "Souk Ahras / Souq Ahras / Souk Arrhas / Suq Ahras / Souk Aghas / Thagaste",
+     "lat": 36.284832,
+     "lon": 7.9515466,
+     "datingFrom": 197,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-09801965",
+     "place": "Tiddis / El-Kheneg / Grarem / Castellum Tidditanorum",
+     "lat": 36.4739832,
+     "lon": 6.4970598,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pert(inax) Aug(ustus) Arab(icus) Adiab(enicus)"
+    },
+    {
+     "id": "EDCS-24100248",
+     "place": "Tiddis / El-Kheneg / Grarem / Castellum Tidditanorum",
+     "lat": 36.4739832,
+     "lon": 6.4970598,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertin(ax) Aug(ustus) Part(hicus) Arab(icus) Part(hicus) Adiab(enicus)"
+    },
+    {
+     "id": "EDCS-17100198",
+     "place": "Timgad / Thamugadi",
+     "lat": 35.4938565,
+     "lon": 6.4705695,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-20300015",
+     "place": "Timgad / Thamugadi",
+     "lat": 35.4938565,
+     "lon": 6.4705695,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-43600023",
+     "place": "Turnier",
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septim(ius) Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthic(us) max(imus)"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/cos_III",
+   "label": "cos. III",
+   "person": "Septimius Severus",
+   "time": {
+    "dateSince": "0202-01-01",
+    "dateUntil": "0211-02-04",
+    "note": "碑文が COS III と刻みうる期間。在職は202年のみで、203年以降は在職後の言及継続。第4回の執政官職がないため終期は死去による"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-06000940",
+     "place": "Abu Nujaym / Chol / Bu Njem / Bou-Ngem / Gholaia / Golas",
+     "lat": 30.581648,
+     "lon": 15.395789,
+     "datingFrom": 202,
+     "datingTo": 202,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-06000383",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 202,
+     "datingTo": 202,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-06000385",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 203,
+     "datingTo": 204,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Parth(icus) max(imus)"
+    },
+    {
+     "id": "EDCS-06000404",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 202,
+     "datingTo": 202,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-06000405",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 202,
+     "datingTo": 203,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-17701090",
+     "place": "Beja / Bajah / Bedja / Ain Sabbah, Hr. / Ayn as-Sabbah / Vaga",
+     "lat": 36.7270373,
+     "lon": 9.1814915,
+     "datingFrom": 209,
+     "datingTo": 209,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Parth(icus) max(imus)"
+    },
+    {
+     "id": "EDCS-13900309",
+     "place": "Bou Atfan / Bu Atfan / Guelaa Bou Atfane / Oum Krekeche / Umm Gerrigesch / Guelaat Bouatfane / Nattabutes",
+     "datingFrom": 211,
+     "datingTo": 211,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Sept[i]mius Severus Pius Pertinax"
+    },
+    {
+     "id": "EDCS-23100010",
+     "place": "Bou Atfan / Bu Atfan / Guelaa Bou Atfane / Oum Krekeche / Umm Gerrigesch / Guelaat Bouatfane / Nattabutes",
+     "datingFrom": 209,
+     "datingTo": 209,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septi[mius Seve]rus Pius Pertinax"
+    },
+    {
+     "id": "EDCS-15600902",
+     "place": "Bu Fatis, Hr. / Bou Ftis, Hr. / Avitta Bibba",
+     "lat": 36.4030368,
+     "lon": 9.70275407,
+     "datingFrom": 205,
+     "datingTo": 205,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-25600866",
+     "place": "Debbik, Hr. / Municipium Septimium",
+     "lat": 36.5994336,
+     "lon": 9.8610529,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo"
+    },
+    {
+     "id": "EDCS-26001075",
+     "place": "Douemis, Hr. / Dawamis, Hr. ad / Duemis / Duamis / ed-Duamis, Hr. / Gebel el-Douemis / Jabal al-Duwaymis / Uchi Maius",
+     "lat": 36.4109475,
+     "lon": 9.0840653,
+     "datingFrom": 207,
+     "datingTo": 207,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arabico Adiabenico Parthico maximo"
+    },
+    {
+     "id": "EDCS-25601238",
+     "place": "Dougga / Thugga",
+     "lat": 36.4234669,
+     "lon": 9.21869726,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-25601242",
+     "place": "Dougga / Thugga",
+     "lat": 36.4234669,
+     "lon": 9.21869726,
+     "datingFrom": 209,
+     "datingTo": 209,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Felix Pertinax Augustus Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-18300007",
+     "place": "El Kef / Le Kef / Sicca Veneria",
+     "lat": 36.1675068,
+     "lon": 8.7043493,
+     "datingFrom": 207,
+     "datingTo": 208,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-13302366",
+     "place": "Ksar Toual Zammel / Vicus Maracitanus / Maracitana",
+     "lat": 36.02994,
+     "lon": 9.222872,
+     "datingFrom": 202,
+     "datingTo": 211,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Aug(ustus)"
+    },
+    {
+     "id": "EDCS-23200448",
+     "place": "Maktar / Makthar / Mactar / Makthars / Mactaris",
+     "lat": 35.8571565,
+     "lon": 9.2014433,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-30501135",
+     "place": "Maktar / Makthar / Mactar / Makthars / Mactaris",
+     "lat": 35.8571565,
+     "lon": 9.2014433,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-06000036",
+     "place": "Sabratah / Sabrata / Siburata / Sabratha",
+     "lat": 32.7906211,
+     "lon": 12.4826746,
+     "datingFrom": 202,
+     "datingTo": 202,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caesar Lucius Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-26500727",
+     "place": "Sidi Ali bel Kassem / Sidi Ali Belkacem / Sidi Ali Belkassem, Hr. / Sidi Ali Ben Kassem / Thuburnica",
+     "lat": 36.526159,
+     "lon": 8.467818,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-10300631",
+     "place": "Sidi Soltan, Hr. / Sidi Soltane",
+     "lat": 35.696945,
+     "lon": 9.000833,
+     "datingFrom": 210,
+     "datingTo": 211,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arab(ico) Adiab(enico) Part(hico) max(imo)"
+    },
+    {
+     "id": "EDCS-23100428",
+     "place": "Ain Zana / Ain Beda / Mergueb el-Zana / Mergueb ez-Zana / Diana Veteranorum",
+     "lat": 35.7798226,
+     "lon": 6.0774643,
+     "datingFrom": 201,
+     "datingTo": 202,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-23700721",
+     "place": "Bou Foua / Ain Foua / Ain Phua / Castellum Phuensium",
+     "lat": 36.477837,
+     "lon": 6.229802,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arabico Adiabenico Parthico max(imo)"
+    },
+    {
+     "id": "EDCS-23700722",
+     "place": "Bou Foua / Ain Foua / Ain Phua / Castellum Phuensium",
+     "lat": 36.477837,
+     "lon": 6.229802,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-13001999",
+     "place": "Constantine / Bordj Saguiet er Roum / Cirta",
+     "lat": 36.364519,
+     "lon": 6.60826,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-13002026",
+     "place": "Constantine / Bordj Saguiet er Roum / Cirta",
+     "lat": 36.364519,
+     "lon": 6.60826,
+     "datingFrom": 210,
+     "datingTo": 210,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-13002028",
+     "place": "Constantine / Bordj Saguiet er Roum / Cirta",
+     "lat": 36.364519,
+     "lon": 6.60826,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-16201796",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax"
+    },
+    {
+     "id": "EDCS-23600012",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-23600013",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax"
+    },
+    {
+     "id": "EDCS-23600014",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Parth(icus) max(imus)"
+    },
+    {
+     "id": "EDCS-24500181",
+     "place": "El-Hamma / el-Hammam, Hr. / Aquae Flavianae",
+     "lat": 35.4642089,
+     "lon": 7.0836946,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimi[us Severus] Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) P[art(hicus) max(imus)]"
+    },
+    {
+     "id": "EDCS-13003444",
+     "place": "El Meraba / Kherba / Khorba Beni Welban / Castellum Celtianum / Celtianis",
+     "lat": 36.838344,
+     "lon": 6.588689,
+     "datingFrom": 205,
+     "datingTo": 205,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-20600151",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "datingFrom": 203,
+     "datingTo": 203,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pert(inax) Aug(ustus) Arab(icus) Adiab(enicus) Part(hicus) maximus"
+    },
+    {
+     "id": "EDCS-20600152",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "datingFrom": 203,
+     "datingTo": 203,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pert(inax) Aug(ustus) Arab(icus) Adiab(enicus) Part(hicus) maximus"
+    },
+    {
+     "id": "EDCS-24800707",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus Maximus"
+    },
+    {
+     "id": "EDCS-15200104",
+     "place": "Messaad / Messad / Castellum Dimmidi",
+     "lat": 34.1538348,
+     "lon": 3.4958059,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus p(ater) p(atriae) p(ontifex) m(aximus) trib(unicia) pot(estate) VI imp(erator) XI co(n)s(ul) III proc(onsul)"
+    },
+    {
+     "id": "EDCS-28200022",
+     "place": "Oued Fodda",
+     "lat": 36.185966,
+     "lon": 1.5347489,
+     "datingFrom": 202,
+     "datingTo": 205,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caesar L(ucius) Septim/[ius] Severus Pius Pe/rtinax Aug(ustus) Part(h)ic/us A[ra]bi[c]us A<di=Z>ab/enicus m[axim]us"
+    },
+    {
+     "id": "EDCS-25601617",
+     "place": "Sidi Bel Abbes",
+     "lat": 35.1911682,
+     "lon": -0.6347284,
+     "datingFrom": 200,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caesari L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Ar(a)b(ico) Parth(ico) maxim(o)"
+    },
+    {
+     "id": "EDCS-13002219",
+     "place": "Skikda / Ras Skikda / Philippeville / Rusicade",
+     "lat": 36.879882,
+     "lon": 6.907485,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiab(enicus) Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-13002221",
+     "place": "Skikda / Ras Skikda / Philippeville / Rusicade",
+     "lat": 36.879882,
+     "lon": 6.907485,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-20100195",
+     "place": "Timgad / Thamugadi",
+     "lat": 35.4938565,
+     "lon": 6.4705695,
+     "datingFrom": 202,
+     "datingTo": 202,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/cos_design_II",
+   "label": "cos. design. II",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/cos_II",
+    "label": "cos. II"
+   },
+   "time": {
+    "dateSince": "0193",
+    "dateUntil": "0193",
+    "note": "指名から就任までの期間。在職ではないため在職イベントを参照しない"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-17701040",
+     "place": "Bordj Bou Jadi / Bou Djadi, Hr./ Bu Djadi / Ucres",
+     "lat": 36.901123,
+     "lon": 9.97083,
+     "datingFrom": 193,
+     "datingTo": 193,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax Augustus"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/cos_suff_I",
+   "label": "cos. I suff.",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/cos_design_II",
+    "label": "cos. design. II"
+   },
+   "time": {
+    "dateSince": "0190",
+    "dateUntil": "0193-12-31",
+    "note": "碑文が COS（回数表記なし、または COS I）と刻みうる期間。在職は190年のみで、191年以降は在職後の言及継続。始期は在職イベントに従い年粒度（189年の可能性あり）"
+   }
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/imp_I",
+   "label": "imp. I",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/imp_II",
+    "label": "imp. II"
+   },
+   "time": {
+    "dateSince": "0193-04-09"
+   }
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/imp_II",
+   "label": "imp. II",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/imp_III",
+    "label": "imp. III"
+   },
+   "time": {
+    "dateSince": "0193-11",
+    "dateUntil": "0193-12",
+    "note": "Nov./Dez. 193（歓呼の月が不確定。保持の終期ではない）。始期の範囲は possibleSince..reliableSince が表す。終期は後続の始期から導出されるため reliableUntil / possibleUntil は与えない",
+    "possibleSince": "0193-11",
+    "reliableSince": "0193-12"
+   }
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/imp_IV",
+   "label": "imp. IV",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/imp_V_VII",
+    "label": "imp. V-VII"
+   },
+   "time": {
+    "dateSince": "0194-05",
+    "note": "Frühjahr 194, nach dem Sieg bei Issos. 21. Mai? (vgl. FDur; anders Schumacher 363)"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-00000229",
+     "place": "Ain Jezza / Djezza / Zezza / Aubuzza / Sibus",
+     "lat": 35.952388,
+     "lon": 8.598432,
+     "datingFrom": 194,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-33500451",
+     "place": "Ksar Limsa / Ksar Lemsa / Qasr Lemsa / Limisa",
+     "lat": 36.0359204,
+     "lon": 9.6917636,
+     "datingFrom": 194,
+     "datingTo": 194,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pertinaci Aug(usto)"
+    },
+    {
+     "id": "EDCS-16201712",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax"
+    },
+    {
+     "id": "EDCS-23600005",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius S[everus] Pertinax"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/imp_IX",
+   "label": "imp. IX",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/imp_X",
+    "label": "imp. X"
+   },
+   "time": {
+    "dateSince": "0197-02-19",
+    "note": "19. Febr. 197 (?)。典拠が (?) を付す推定値。代替候補の範囲が典拠に示されていないため 4点は与えない"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-26500697",
+     "place": "Beja / Bajah / Bedja / Ain Sabbah, Hr. / Ayn as-Sabbah / Vaga",
+     "lat": 36.7270373,
+     "lon": 9.1814915,
+     "datingFrom": 197,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius S[everus Pius Pertinax Aug(ustus)]"
+    },
+    {
+     "id": "EDCS-24700310",
+     "place": "Douemis, Hr. / Dawamis, Hr. ad / Duemis / Duamis / ed-Duamis, Hr. / Gebel el-Douemis / Jabal al-Duwaymis / Uchi Maius",
+     "lat": 36.4109475,
+     "lon": 9.0840653,
+     "datingFrom": 197,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caes(ari) L(ucio) Septimio Severo Pio Pert<i=E>naci Aug(usto) Parthico Arabico Parthico Adiabenico"
+    },
+    {
+     "id": "EDCS-24700311",
+     "place": "Douemis, Hr. / Dawamis, Hr. ad / Duemis / Duamis / ed-Duamis, Hr. / Gebel el-Douemis / Jabal al-Duwaymis / Uchi Maius",
+     "lat": 36.4109475,
+     "lon": 9.0840653,
+     "datingFrom": 197,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Sep]timio Severo Pio Perti[nac]i Arabico A<di=Z>abenico Aug(usto)"
+    },
+    {
+     "id": "EDCS-34200080",
+     "place": "Hammam Darradji / Hammam Derradji / Bulla Regia",
+     "lat": 36.557824,
+     "lon": 8.7523295,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caes(ari) L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arabico Adiabenico Parthico max(imo)"
+    },
+    {
+     "id": "EDCS-09400688",
+     "place": "Remada / Tillibari",
+     "lat": 32.3153893,
+     "lon": 10.3962005,
+     "datingFrom": 196,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Sep[timius S]ev[erus Per]tinax"
+    },
+    {
+     "id": "EDCS-09801965",
+     "place": "Tiddis / El-Kheneg / Grarem / Castellum Tidditanorum",
+     "lat": 36.4739832,
+     "lon": 6.4970598,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pert(inax) Aug(ustus) Arab(icus) Adiab(enicus)"
+    },
+    {
+     "id": "EDCS-24100248",
+     "place": "Tiddis / El-Kheneg / Grarem / Castellum Tidditanorum",
+     "lat": 36.4739832,
+     "lon": 6.4970598,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertin(ax) Aug(ustus) Part(hicus) Arab(icus) Part(hicus) Adiab(enicus)"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/imp_VIII",
+   "label": "imp. VIII",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/imp_IX",
+    "label": "imp. IX"
+   },
+   "time": {
+    "dateUntil": "0195-12-10",
+    "note": "vor 10. Dez. 195 (IGR IV 566 = Dessau 8805)。典拠による証拠上限であり保持の終期ではない。reliableUntil として記述することで「この時点までは確実に保持していた」という主張になる。possibleUntil は後続の歓呼まで開いており与えない",
+    "reliableUntil": "0195-12-10"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-06000377",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 197,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-25300092",
+     "place": "Dawwar Bed / Bedd, Hr. / Medd, Hr. / Avedda",
+     "lat": 36.8,
+     "lon": 9.583333,
+     "datingFrom": 196,
+     "datingTo": 196,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Parth(icus) Arabicus Parth(icus) Adiabenicus"
+    },
+    {
+     "id": "EDCS-25100370",
+     "place": "Duemis, Hr. / Saia Maior",
+     "lat": 35.6611,
+     "lon": 9.74639,
+     "datingFrom": 195,
+     "datingTo": 196,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax Aug(ustus) Arabicus Adiabenicus"
+    },
+    {
+     "id": "EDCS-25001434",
+     "place": "Khanguet El Hojjej / Khangat el-Hadjaj / Khanqat al Hajjaj / Bou Baker / Bu Beker / Khannguet el Hajaj / Neferis",
+     "lat": 36.6164806,
+     "lon": 10.4071917,
+     "datingFrom": 195,
+     "datingTo": 196,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-25900109",
+     "place": "Medeina, Hr. / Mdeina / Mada'inah / Althiburos",
+     "lat": 35.8879032,
+     "lon": 8.82952745,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus"
+    },
+    {
+     "id": "EDCS-10300270",
+     "place": "Sbeitla / Subaytilah / el-Ouara, Hr. / Oued Cheria / Oued ech-Cheraya / Scheria / Sufetula",
+     "lat": 35.232803,
+     "lon": 9.12284876,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-24501470",
+     "place": "Seheli, Hr. / Civitas Saraditana",
+     "lat": 36.092496,
+     "lon": 9.601684,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Piio Pertinaci Aug(usto) Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-03700794",
+     "place": "Sidi Amara, Hr. / el-Khima, Hr. / Khima, Hr. / Agger",
+     "lat": 35.8626025,
+     "lon": 9.5156285,
+     "datingFrom": 196,
+     "datingTo": 196,
+     "person": "Septimius Severus",
+     "text": "L(uci) Septimi Severi Pii Pertinacis Aug(usti) Arabici Adiab(enici)"
+    },
+    {
+     "id": "EDCS-15600853",
+     "place": "Sidi Naoui / Sidi Naui",
+     "lat": 36.249239,
+     "lon": 9.786979,
+     "datingFrom": 195,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-15600876",
+     "place": "Tarf ech Chena / Apisa Maius",
+     "lat": 36.343341,
+     "lon": 9.711194,
+     "datingFrom": 201,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-46300018",
+     "place": "Teboursouk / Tabursuq / Thibursicum Bure",
+     "lat": 36.4577882,
+     "lon": 9.24585752,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax Aug(ustus) Arab(icus) Adiab(enicus)"
+    },
+    {
+     "id": "EDCS-23100425",
+     "place": "Ain Zana / Ain Beda / Mergueb el-Zana / Mergueb ez-Zana / Diana Veteranorum",
+     "lat": 35.7798226,
+     "lon": 6.0774643,
+     "datingFrom": 197,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caes(ari) L(ucio) Sep[timio] Severo Pio Perti[naci] Aug(usto)"
+    },
+    {
+     "id": "EDCS-09701274",
+     "place": "Bordj el Ksar / Sila",
+     "lat": 36.0831305,
+     "lon": 6.7256625,
+     "datingFrom": 196,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus"
+    },
+    {
+     "id": "EDCS-13900157",
+     "place": "Bordj el Ksar / Sila",
+     "lat": 36.0831305,
+     "lon": 6.7256625,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus"
+    },
+    {
+     "id": "EDCS-24100246",
+     "place": "Bouhadjar / Bou Hadjar / Sigus",
+     "lat": 36.5034174,
+     "lon": 8.1060862,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-23700920",
+     "place": "Mechtet 'Ain Hallouf / Castellum Arsacalitanum",
+     "lat": 36.684105,
+     "lon": 6.78125,
+     "datingFrom": 197,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimi[o] [Severo Pio Pertinaci Aug(usto)] Arabico Adiabenico"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/imp_V_VII",
+   "label": "imp. V-VII",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/imp_VIII",
+    "label": "imp. VIII"
+   },
+   "time": {
+    "dateSince": "0195-06",
+    "dateUntil": "0195-08-28",
+    "note": "Sommer (vor 28. Aug.) 195 (RIC IV 1 S. 98f. 149f. 154f. 185ff.)。始期は Sommer を6月と解した推定値で、possibleSince..reliableSince が夏の幅を表す。reliableUntil は貨幣による証拠上限であり保持の終期ではない。possibleUntil は後続の歓呼まで開いており与えない",
+    "possibleSince": "0195-06",
+    "reliableSince": "0195-08",
+    "reliableUntil": "0195-08-28"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-24501138",
+     "place": "Aine el Asker / Rdir el-Soltan / Rdir-es-Soltan / Sutunurca",
+     "lat": 36.5749807,
+     "lon": 9.9933221,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-59900138",
+     "place": "Annaba / Bone / Hippone, Ruines d' / Hippo Regius",
+     "lat": 36.8982165,
+     "lon": 7.7549272,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Sept(imius) Severus Pertinax"
+    },
+    {
+     "id": "EDCS-04901051",
+     "place": "El-Saluqiyah / As-Saluqiyah / Slouguia / Sloughia / Chidibbia",
+     "lat": 36.5803955,
+     "lon": 9.5112152,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiabenicus"
+    },
+    {
+     "id": "EDCS-17701205",
+     "place": "El-Saluqiyah / As-Saluqiyah / Slouguia / Sloughia / Chidibbia",
+     "lat": 36.5803955,
+     "lon": 9.5112152,
+     "datingFrom": 195,
+     "datingTo": 196,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo [Pio] Pertinaci Aug(usto) Arab(ico) [Adiabe]n(ico)"
+    },
+    {
+     "id": "EDCS-14900306",
+     "place": "Haydrah / Haidra / Hidra / Ammaedara",
+     "lat": 35.5654145,
+     "lon": 8.4460507,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caes(ari) L(ucio) Septimio Severo Pertinaci Aug(usto)"
+    },
+    {
+     "id": "EDCS-23500072",
+     "place": "Sidi Amar / Zurich",
+     "lat": 36.5424676,
+     "lon": 2.3058921,
+     "datingFrom": 194,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertina<c=G>i Aug(ustus)"
+    },
+    {
+     "id": "EDCS-08600909",
+     "place": "Zama / Jama / Djama / Al-Jamah / el-Char, Hr. / ech-Char, Hr. / Ech-Char / Soualem, Hr. / El-Lehs / Nafidat el-Zawamil / Nafidat az-Zawamil / Zama Regia",
+     "lat": 36.1121194,
+     "lon": 9.2858705,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Sep]timius Severus [Pertina]x"
+    },
+    {
+     "id": "EDCS-23100197",
+     "place": "Diba, Hr. / Ksar Kalaba / Gibba",
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caes(ari) L(ucio) Septimio Severo Pertinaci Aug(usto) Arabico Adab{i}enico"
+    },
+    {
+     "id": "EDCS-23100198",
+     "place": "Diba, Hr. / Ksar Kalaba / Gibba",
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) C(aesari) L(ucio) Septimio Severo Pertin[a]ci Aug(usto) Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-16201963",
+     "place": "Sidi Ali bou Jenoun / Sidi Ali bou Djenoun / Banasa",
+     "lat": 34.6022962,
+     "lon": -6.1151469,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Sep(timio) S[evero Pi]o Pert(inaci) Aug(usto) Ger(manico) Sar(matico) Arabico Adiabenic[o]"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/imp_X",
+   "label": "imp. X",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/imp_XI",
+    "label": "imp. XI"
+   },
+   "time": {
+    "dateSince": "0197-10",
+    "note": "Ende Okt. (?) 197。典拠が (?) を付す推定値を月粒度として採用した。possibleSince..reliableSince は「10月末」の幅を月粒度で表したもの",
+    "possibleSince": "0197-10",
+    "reliableSince": "0197-11"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-13002024",
+     "place": "Constantine / Bordj Saguiet er Roum / Cirta",
+     "lat": 36.364519,
+     "lon": 6.60826,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus"
+    },
+    {
+     "id": "EDCS-13003278",
+     "place": "Constantine / Bordj Saguiet er Roum / Cirta",
+     "lat": 36.364519,
+     "lon": 6.60826,
+     "datingFrom": 196,
+     "datingTo": 197,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Sev[erus Perti]nax"
+    },
+    {
+     "id": "EDCS-24500182",
+     "place": "El-Hamma / el-Hammam, Hr. / Aquae Flavianae",
+     "lat": 35.4642089,
+     "lon": 7.0836946,
+     "person": "Septimius Severus",
+     "text": "[Imp(erator) Caes(ar) L(ucius) Sep]timius Seve[rus Pius Pertinax Aug(ustus)] / [Arab(icus) Adiab(enicus)] Part(hicus) max(imus) imp(erator) X"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/imp_XI",
+   "label": "imp. XI",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/imp_XII",
+    "label": "imp. XII"
+   },
+   "time": {
+    "dateSince": "0197-12",
+    "note": "Ende 197 (?)。典拠が (?) を付す推定値を月粒度として採用した。possibleSince..reliableSince は「年末」の幅を月粒度で表したもの",
+    "possibleSince": "0197-12",
+    "reliableSince": "0198-01"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-06000940",
+     "place": "Abu Nujaym / Chol / Bu Njem / Bou-Ngem / Gholaia / Golas",
+     "lat": 30.581648,
+     "lon": 15.395789,
+     "datingFrom": 202,
+     "datingTo": 202,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-06000941",
+     "place": "Abu Nujaym / Chol / Bu Njem / Bou-Ngem / Gholaia / Golas",
+     "lat": 30.581648,
+     "lon": 15.395789,
+     "datingFrom": 201,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pert(inax) Aug(ustus)"
+    },
+    {
+     "id": "EDCS-06000378",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-06000379",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-06000380",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 199,
+     "datingTo": 200,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus max(imus)"
+    },
+    {
+     "id": "EDCS-06000381",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 200,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-06000382",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 200,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-06000383",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 202,
+     "datingTo": 202,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-06000385",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 203,
+     "datingTo": 204,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Parth(icus) max(imus)"
+    },
+    {
+     "id": "EDCS-06000391",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 198,
+     "datingTo": 210,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-06000404",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 202,
+     "datingTo": 202,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-06000406",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 200,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-23100010",
+     "place": "Bou Atfan / Bu Atfan / Guelaa Bou Atfane / Oum Krekeche / Umm Gerrigesch / Guelaat Bouatfane / Nattabutes",
+     "datingFrom": 209,
+     "datingTo": 209,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septi[mius Seve]rus Pius Pertinax"
+    },
+    {
+     "id": "EDCS-25600072",
+     "place": "Bouchegouf / Zattara",
+     "lat": 36.4704821,
+     "lon": 7.7290561,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-15600902",
+     "place": "Bu Fatis, Hr. / Bou Ftis, Hr. / Avitta Bibba",
+     "lat": 36.4030368,
+     "lon": 9.70275407,
+     "datingFrom": 205,
+     "datingTo": 205,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-25601242",
+     "place": "Dougga / Thugga",
+     "lat": 36.4234669,
+     "lon": 9.21869726,
+     "datingFrom": 209,
+     "datingTo": 209,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Felix Pertinax Augustus Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-13302366",
+     "place": "Ksar Toual Zammel / Vicus Maracitanus / Maracitana",
+     "lat": 36.02994,
+     "lon": 9.222872,
+     "datingFrom": 202,
+     "datingTo": 211,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Aug(ustus)"
+    },
+    {
+     "id": "EDCS-23200447",
+     "place": "Maktar / Makthar / Mactar / Makthars / Mactaris",
+     "lat": 35.8571565,
+     "lon": 9.2014433,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-30501135",
+     "place": "Maktar / Makthar / Mactar / Makthars / Mactaris",
+     "lat": 35.8571565,
+     "lon": 9.2014433,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-26500908",
+     "place": "Oudna, Hr. / Udhnah / Uthina",
+     "lat": 36.60005,
+     "lon": 10.1820304,
+     "datingFrom": 197,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiab(enicus) Parth(icus) max(imus)"
+    },
+    {
+     "id": "EDCS-06000036",
+     "place": "Sabratah / Sabrata / Siburata / Sabratha",
+     "lat": 32.7906211,
+     "lon": 12.4826746,
+     "datingFrom": 202,
+     "datingTo": 202,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caesar Lucius Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-06000039",
+     "place": "Sabratah / Sabrata / Siburata / Sabratha",
+     "lat": 32.7906211,
+     "lon": 12.4826746,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-10300631",
+     "place": "Sidi Soltan, Hr. / Sidi Soltane",
+     "lat": 35.696945,
+     "lon": 9.000833,
+     "datingFrom": 210,
+     "datingTo": 211,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arab(ico) Adiab(enico) Part(hico) max(imo)"
+    },
+    {
+     "id": "EDCS-10300632",
+     "place": "Sidi Soltan, Hr. / Sidi Soltane",
+     "lat": 35.696945,
+     "lon": 9.000833,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiab(enicus) Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-27800149",
+     "place": "Thibar / Tibar / Belloum / Thibaris",
+     "lat": 36.5224445,
+     "lon": 9.1059907,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-08600910",
+     "place": "Zama / Jama / Djama / Al-Jamah / el-Char, Hr. / ech-Char, Hr. / Ech-Char / Soualem, Hr. / El-Lehs / Nafidat el-Zawamil / Nafidat az-Zawamil / Zama Regia",
+     "lat": 36.1121194,
+     "lon": 9.2858705,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax"
+    },
+    {
+     "id": "EDCS-16100285",
+     "place": "Ain Zana / Ain Beda / Mergueb el-Zana / Mergueb ez-Zana / Diana Veteranorum",
+     "lat": 35.7798226,
+     "lon": 6.0774643,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Ca[es(ari) L(ucio) Septi]mio Severo Pio Per[tin]aci Aug(usto) Arab(ico) Adiab(enico) [Pa]rth(ico) max(imo) p(atri) p(atriae) pont(ifici) max(imo)"
+    },
+    {
+     "id": "EDCS-23100427",
+     "place": "Ain Zana / Ain Beda / Mergueb el-Zana / Mergueb ez-Zana / Diana Veteranorum",
+     "lat": 35.7798226,
+     "lon": 6.0774643,
+     "datingFrom": 200,
+     "datingTo": 200,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-23100428",
+     "place": "Ain Zana / Ain Beda / Mergueb el-Zana / Mergueb ez-Zana / Diana Veteranorum",
+     "lat": 35.7798226,
+     "lon": 6.0774643,
+     "datingFrom": 201,
+     "datingTo": 202,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-16201714",
+     "place": "Benyahia Abderrahmane / Gens Suburburum Colonorum",
+     "lat": 36.2318999,
+     "lon": 6.0131897,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Par(thicus) max(imus)"
+    },
+    {
+     "id": "EDCS-23600642",
+     "place": "Benyahia Abderrahmane / Gens Suburburum Colonorum",
+     "lat": 36.2318999,
+     "lon": 6.0131897,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo [Pio] Pertin(aci) Aug(usto) Arab(ico) Adia[b(enico)] Part(hico)"
+    },
+    {
+     "id": "EDCS-13900158",
+     "place": "Bordj el Ksar / Sila",
+     "lat": 36.0831305,
+     "lon": 6.7256625,
+     "person": "Septimius Severus",
+     "text": "L. Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-13900159",
+     "place": "Bordj el Ksar / Sila",
+     "lat": 36.0831305,
+     "lon": 6.7256625,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax"
+    },
+    {
+     "id": "EDCS-23700721",
+     "place": "Bou Foua / Ain Foua / Ain Phua / Castellum Phuensium",
+     "lat": 36.477837,
+     "lon": 6.229802,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arabico Adiabenico Parthico max(imo)"
+    },
+    {
+     "id": "EDCS-23700722",
+     "place": "Bou Foua / Ain Foua / Ain Phua / Castellum Phuensium",
+     "lat": 36.477837,
+     "lon": 6.229802,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-13001999",
+     "place": "Constantine / Bordj Saguiet er Roum / Cirta",
+     "lat": 36.364519,
+     "lon": 6.60826,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-13002026",
+     "place": "Constantine / Bordj Saguiet er Roum / Cirta",
+     "lat": 36.364519,
+     "lon": 6.60826,
+     "datingFrom": 210,
+     "datingTo": 210,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-16201796",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax"
+    },
+    {
+     "id": "EDCS-23600006",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius [Pertinax Aug(ustus)]"
+    },
+    {
+     "id": "EDCS-23600007",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Se[vero Pio] Pertinace Aug(usto)"
+    },
+    {
+     "id": "EDCS-23600012",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-23600014",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Parth(icus) max(imus)"
+    },
+    {
+     "id": "EDCS-66300009",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-23701276",
+     "place": "El Malha / Uzelis",
+     "lat": 36.3773985,
+     "lon": 6.381765,
+     "datingFrom": 201,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "L. Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-09801870",
+     "place": "El Meraba / Kherba / Khorba Beni Welban / Castellum Celtianum / Celtianis",
+     "lat": 36.838344,
+     "lon": 6.588689,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Sept]im[io Severo Pio Perti]naci Aug(usto)"
+    },
+    {
+     "id": "EDCS-13003444",
+     "place": "El Meraba / Kherba / Khorba Beni Welban / Castellum Celtianum / Celtianis",
+     "lat": 36.838344,
+     "lon": 6.588689,
+     "datingFrom": 205,
+     "datingTo": 205,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-04000345",
+     "place": "Khemissa / Khamissa, Hr. / Thubursicu Numidarum",
+     "lat": 36.1948087,
+     "lon": 7.6514541,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius [Pertinax Au]g(ustus) Arabicus Adiabenicus Parthicus"
+    },
+    {
+     "id": "EDCS-20300131",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "datingFrom": 197,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-24800705",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax"
+    },
+    {
+     "id": "EDCS-74700670",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "datingFrom": 197,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-83900472",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-15200098",
+     "place": "Messaad / Messad / Castellum Dimmidi",
+     "lat": 34.1538348,
+     "lon": 3.4958059,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-15200104",
+     "place": "Messaad / Messad / Castellum Dimmidi",
+     "lat": 34.1538348,
+     "lon": 3.4958059,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus p(ater) p(atriae) p(ontifex) m(aximus) trib(unicia) pot(estate) VI imp(erator) XI co(n)s(ul) III proc(onsul)"
+    },
+    {
+     "id": "EDCS-24900588",
+     "place": "Messaad / Messad / Castellum Dimmidi",
+     "lat": 34.1538348,
+     "lon": 3.4958059,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adi]ab(enicus) Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-59700183",
+     "place": "Messaad / Messad / Castellum Dimmidi",
+     "lat": 34.1538348,
+     "lon": 3.4958059,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-13003603",
+     "place": "Nechaa er Rihane",
+     "lat": 36.615555,
+     "lon": 8.394722,
+     "datingFrom": 197,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-28200022",
+     "place": "Oued Fodda",
+     "lat": 36.185966,
+     "lon": 1.5347489,
+     "datingFrom": 202,
+     "datingTo": 205,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caesar L(ucius) Septim/[ius] Severus Pius Pe/rtinax Aug(ustus) Part(h)ic/us A[ra]bi[c]us A<di=Z>ab/enicus m[axim]us"
+    },
+    {
+     "id": "EDCS-22300035",
+     "place": "Saida / Sayda / Bustan el-Sheikh / Bostan esh-Sheikh / Sidon",
+     "lat": 33.5618345,
+     "lon": 35.3780338,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-22300036",
+     "place": "Saida / Sayda / Bustan el-Sheikh / Bostan esh-Sheikh / Sidon",
+     "lat": 33.5618345,
+     "lon": 35.3780338,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-22300037",
+     "place": "Saida / Sayda / Bustan el-Sheikh / Bostan esh-Sheikh / Sidon",
+     "lat": 33.5618345,
+     "lon": 35.3780338,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septim(ius) [Severus] Pius P[ertinax Aug(ustus)] Arabicus A[diabenicus] Parthicus m(aximus)"
+    },
+    {
+     "id": "EDCS-22300038",
+     "place": "Saida / Sayda / Bustan el-Sheikh / Bostan esh-Sheikh / Sidon",
+     "lat": 33.5618345,
+     "lon": 35.3780338,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-22300039",
+     "place": "Saida / Sayda / Bustan el-Sheikh / Bostan esh-Sheikh / Sidon",
+     "lat": 33.5618345,
+     "lon": 35.3780338,
+     "datingFrom": 198,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "L(ucius) [Septimius Se]v[erus Pius Per]t[inax] [Aug(ustus)]"
+    },
+    {
+     "id": "EDCS-25601617",
+     "place": "Sidi Bel Abbes",
+     "lat": 35.1911682,
+     "lon": -0.6347284,
+     "datingFrom": 200,
+     "datingTo": 201,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caesari L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Ar(a)b(ico) Parth(ico) maxim(o)"
+    },
+    {
+     "id": "EDCS-13002219",
+     "place": "Skikda / Ras Skikda / Philippeville / Rusicade",
+     "lat": 36.879882,
+     "lon": 6.907485,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiab(enicus) Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-13003069",
+     "place": "Souk Ahras / Souq Ahras / Souk Arrhas / Suq Ahras / Souk Aghas / Thagaste",
+     "lat": 36.284832,
+     "lon": 7.9515466,
+     "datingFrom": 197,
+     "datingTo": 198,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-08300581",
+     "place": "Timgad / Thamugadi",
+     "lat": 35.4938565,
+     "lon": 6.4705695,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-17100198",
+     "place": "Timgad / Thamugadi",
+     "lat": 35.4938565,
+     "lon": 6.4705695,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-20100195",
+     "place": "Timgad / Thamugadi",
+     "lat": 35.4938565,
+     "lon": 6.4705695,
+     "datingFrom": 202,
+     "datingTo": 202,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-20300015",
+     "place": "Timgad / Thamugadi",
+     "lat": 35.4938565,
+     "lon": 6.4705695,
+     "datingFrom": 198,
+     "datingTo": 199,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthicus maximus"
+    },
+    {
+     "id": "EDCS-43600023",
+     "place": "Turnier",
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septim(ius) Severus Pius Pertinax Aug(ustus) Arabicus Adiabenicus Parthic(us) max(imus)"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/imp_XIII",
+   "label": "imp. XIII",
+   "person": "Septimius Severus",
+   "time": {
+    "dateUntil": "0206-02",
+    "note": "vor Febr. 206。典拠による証拠上限であり保持の終期ではない。reliableUntil として記述することで「この時点までは確実に保持していた」という主張になる",
+    "reliableUntil": "0206-02"
+   }
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/trib_pot_I",
+   "label": "trib. pot. I",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/trib_pot_II",
+    "label": "trib. pot. II"
+   },
+   "time": {
+    "dateSince": "0193-04-09",
+    "dateUntil": "0193-12-09",
+    "note": "開始は4月9日または6月(?)"
+   }
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/trib_pot_XIX",
+   "label": "trib. pot. XIX",
+   "person": "Septimius Severus",
+   "time": {
+    "dateSince": "0210-12-10",
+    "dateUntil": "0211-02-04",
+    "note": "終期は更新日ではなく死去による"
+   }
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/imp_III",
+   "label": "imp. III",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/imp_IV",
+    "label": "imp. IV"
+   },
+   "time": {
+    "dateSince": "0194-01",
+    "note": "Mitte Jan. 194"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-13700362",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caesar L(ucius) Septimius Severus Pertinax Aug(ustus)"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/imp_XII",
+   "label": "imp. XII",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/imp_XIII",
+    "label": "imp. XIII"
+   },
+   "time": {
+    "dateSince": "0205-01"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-06000405",
+     "place": "Al-Khums / Khoms / Homs / Lebdah / Lebida / Labdah / Wadi Zennad / Wadi az Zannad / Leptis Magna / Lepcis Magna / Neapolis",
+     "lat": 32.652183,
+     "lon": 14.26801,
+     "datingFrom": 202,
+     "datingTo": 203,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus"
+    },
+    {
+     "id": "EDCS-17701090",
+     "place": "Beja / Bajah / Bedja / Ain Sabbah, Hr. / Ayn as-Sabbah / Vaga",
+     "lat": 36.7270373,
+     "lon": 9.1814915,
+     "datingFrom": 209,
+     "datingTo": 209,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Parth(icus) max(imus)"
+    },
+    {
+     "id": "EDCS-13900309",
+     "place": "Bou Atfan / Bu Atfan / Guelaa Bou Atfane / Oum Krekeche / Umm Gerrigesch / Guelaat Bouatfane / Nattabutes",
+     "datingFrom": 211,
+     "datingTo": 211,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Sept[i]mius Severus Pius Pertinax"
+    },
+    {
+     "id": "EDCS-26001075",
+     "place": "Douemis, Hr. / Dawamis, Hr. ad / Duemis / Duamis / ed-Duamis, Hr. / Gebel el-Douemis / Jabal al-Duwaymis / Uchi Maius",
+     "lat": 36.4109475,
+     "lon": 9.0840653,
+     "datingFrom": 207,
+     "datingTo": 207,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pio Pertinaci Aug(usto) Arabico Adiabenico Parthico maximo"
+    },
+    {
+     "id": "EDCS-25601238",
+     "place": "Dougga / Thugga",
+     "lat": 36.4234669,
+     "lon": 9.21869726,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-18300007",
+     "place": "El Kef / Le Kef / Sicca Veneria",
+     "lat": 36.1675068,
+     "lon": 8.7043493,
+     "datingFrom": 207,
+     "datingTo": 208,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) Part(hicus) max(imus)"
+    },
+    {
+     "id": "EDCS-24500181",
+     "place": "El-Hamma / el-Hammam, Hr. / Aquae Flavianae",
+     "lat": 35.4642089,
+     "lon": 7.0836946,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caes(ar) L(ucius) Septimi[us Severus] Pius Pertinax Aug(ustus) Arab(icus) Adiab(enicus) P[art(hicus) max(imus)]"
+    },
+    {
+     "id": "EDCS-13002221",
+     "place": "Skikda / Ras Skikda / Philippeville / Rusicade",
+     "lat": 36.879882,
+     "lon": 6.907485,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Augustus Arabicus Adiabenicus Parthicus maximus"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/trib_pot_II",
+   "label": "trib. pot. II",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/trib_pot_III",
+    "label": "trib. pot. III"
+   },
+   "time": {
+    "dateSince": "0193-12-10",
+    "dateUntil": "0194-12-09"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-00000229",
+     "place": "Ain Jezza / Djezza / Zezza / Aubuzza / Sibus",
+     "lat": 35.952388,
+     "lon": 8.598432,
+     "datingFrom": 194,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax Augustus"
+    },
+    {
+     "id": "EDCS-33500451",
+     "place": "Ksar Limsa / Ksar Lemsa / Qasr Lemsa / Limisa",
+     "lat": 36.0359204,
+     "lon": 9.6917636,
+     "datingFrom": 194,
+     "datingTo": 194,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Pertinaci Aug(usto)"
+    },
+    {
+     "id": "EDCS-16201712",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax"
+    },
+    {
+     "id": "EDCS-23600005",
+     "place": "Djemila / Cuicul",
+     "lat": 36.3146187,
+     "lon": 5.7371562,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius S[everus] Pertinax"
+    },
+    {
+     "id": "EDCS-13700362",
+     "place": "Lambaesis",
+     "lat": 35.4891097,
+     "lon": 6.2547505,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caesar L(ucius) Septimius Severus Pertinax Aug(ustus)"
+    }
+   ]
+  },
+  {
+   "kind": "emperor",
+   "path": "eic/Septimius_Severus/trib_pot_III",
+   "label": "trib. pot. III",
+   "person": "Septimius Severus",
+   "next": {
+    "path": "eic/Septimius_Severus/trib_pot_XIX",
+    "label": "trib. pot. XIX"
+   },
+   "time": {
+    "dateSince": "0194-12-10",
+    "dateUntil": "0195-12-09"
+   },
+   "mentions": [
+    {
+     "id": "EDCS-24501138",
+     "place": "Aine el Asker / Rdir el-Soltan / Rdir-es-Soltan / Sutunurca",
+     "lat": 36.5749807,
+     "lon": 9.9933221,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus)"
+    },
+    {
+     "id": "EDCS-17900393",
+     "place": "Dougga / Thugga",
+     "lat": 36.4234669,
+     "lon": 9.21869726,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "Imp(erator) Caesar L(ucius) Septimius Severus Pertinax Aug(ustus) Parthicus Arabicus Parthicus Adiabenicus"
+    },
+    {
+     "id": "EDCS-04901051",
+     "place": "El-Saluqiyah / As-Saluqiyah / Slouguia / Sloughia / Chidibbia",
+     "lat": 36.5803955,
+     "lon": 9.5112152,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertinax Aug(ustus) Arab(icus) Adiabenicus"
+    },
+    {
+     "id": "EDCS-17701205",
+     "place": "El-Saluqiyah / As-Saluqiyah / Slouguia / Sloughia / Chidibbia",
+     "lat": 36.5803955,
+     "lon": 9.5112152,
+     "datingFrom": 195,
+     "datingTo": 196,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo [Pio] Pertinaci Aug(usto) Arab(ico) [Adiabe]n(ico)"
+    },
+    {
+     "id": "EDCS-14900306",
+     "place": "Haydrah / Haidra / Hidra / Ammaedara",
+     "lat": 35.5654145,
+     "lon": 8.4460507,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caes(ari) L(ucio) Septimio Severo Pertinaci Aug(usto)"
+    },
+    {
+     "id": "EDCS-24501470",
+     "place": "Seheli, Hr. / Civitas Saraditana",
+     "lat": 36.092496,
+     "lon": 9.601684,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Septimio Severo Piio Pertinaci Aug(usto) Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-23500072",
+     "place": "Sidi Amar / Zurich",
+     "lat": 36.5424676,
+     "lon": 2.3058921,
+     "datingFrom": 194,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pius Pertina<c=G>i Aug(ustus)"
+    },
+    {
+     "id": "EDCS-25600060",
+     "place": "Ain el Bordj / 'Ain el Bordj / Tigisis",
+     "lat": 36.1080488,
+     "lon": 6.9450688,
+     "person": "Septimius Severus",
+     "text": "L(ucius) Septimius Severus Pertinax"
+    },
+    {
+     "id": "EDCS-23100197",
+     "place": "Diba, Hr. / Ksar Kalaba / Gibba",
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) Caes(ari) L(ucio) Septimio Severo Pertinaci Aug(usto) Arabico Adab{i}enico"
+    },
+    {
+     "id": "EDCS-23100198",
+     "place": "Diba, Hr. / Ksar Kalaba / Gibba",
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "Imp(eratori) C(aesari) L(ucio) Septimio Severo Pertin[a]ci Aug(usto) Arabico Adiabenico"
+    },
+    {
+     "id": "EDCS-16201963",
+     "place": "Sidi Ali bou Jenoun / Sidi Ali bou Djenoun / Banasa",
+     "lat": 34.6022962,
+     "lon": -6.1151469,
+     "datingFrom": 195,
+     "datingTo": 195,
+     "person": "Septimius Severus",
+     "text": "L(ucio) Sep(timio) S[evero Pi]o Pert(inaci) Aug(usto) Ger(manico) Sar(matico) Arabico Adiabenic[o]"
+    }
+   ]
+  }
+ ]
+}

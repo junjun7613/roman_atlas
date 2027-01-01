@@ -16,6 +16,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeNameKeys } from "./name-normalize.mjs";
+import { describeLinks, knownCoordinates, linkContexts, loadContexts } from "./contexts.mjs";
 
 const INDEX_DIR = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -30,6 +31,10 @@ if (!ENDPOINT) {
   process.exit(1);
 }
 
+// Emperors' entities in context are in another dataset of the same server.
+const EIC_ENDPOINT =
+  process.env.EIC_SPARQL_ENDPOINT ?? new URL("/entity_in_context/sparql", ENDPOINT).href;
+
 const EPIG = "https://epigratlas.com/ontology#";
 const INTR = "urn:himiko:ontology:intrinsic:";
 const PREFIXES = `
@@ -41,10 +46,10 @@ const PREFIXES = `
 
 // The bulk queries return tens of MB and the server sometimes drops the
 // connection midway, so retry a couple of times.
-async function select(body, attempts = 3) {
+async function select(body, { attempts = 3, endpoint = ENDPOINT } = {}) {
   for (let i = 1; ; i++) {
     try {
-      return await selectOnce(body);
+      return await selectOnce(body, endpoint);
     } catch (e) {
       if (i === attempts) throw e;
       console.warn(`Query failed (${e.message}); retrying`);
@@ -53,8 +58,8 @@ async function select(body, attempts = 3) {
   }
 }
 
-async function selectOnce(body) {
-  const res = await fetch(ENDPOINT, {
+async function selectOnce(body, endpoint) {
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
@@ -352,7 +357,7 @@ function attributeOf(a) {
   })];
 }
 
-function interpretation(persons, statuses, deities, careers, attributes, benefactions, objects, relationships, communities, assessed, corrected) {
+function interpretation(row, contexts, positionReferences, persons, statuses, deities, careers, attributes, benefactions, objects, relationships, communities, assessed, corrected) {
   const nameOf = new Map();
   for (const p of persons) nameOf.set(p.uri, usualName(p) || fullName(p) || "?");
   for (const d of deities) nameOf.set(d.uri, d.normalizedForm?.[0] || d.surfaceForm?.[0] || "?");
@@ -406,6 +411,7 @@ function interpretation(persons, statuses, deities, careers, attributes, benefac
   );
   const careerLines = [];
   const careerUris = [];
+  const careerItems = [];
   for (const c of orderedCareers) {
     const name = c.positionNormalized?.[0] || c.positionText?.[0] || c.positionAbstract?.[0];
     const limits = (c.careerAttribute ?? [])
@@ -427,6 +433,7 @@ function interpretation(persons, statuses, deities, careers, attributes, benefac
       if (label) {
         careerLines.push(`${nameOf.get(s) ?? "?"}: ${label}`);
         careerUris.push(c.uri);
+        careerItems.push({ uri: c.uri, subject: s });
       }
     }
   }
@@ -495,6 +502,10 @@ function interpretation(persons, statuses, deities, careers, attributes, benefac
   return {
     itemAssessments: byItem(assessed),
     itemCorrections: byItem(corrected),
+    itemContexts: linkContexts({
+      row, contexts, persons, positions: positionReferences, careers: careerItems,
+      nameOf: (uri) => nameOf.get(uri) ?? "?",
+    }),
     socialStatuses: uniqSorted(all.flatMap((a) => a.statuses ?? [])),
     positionCanonicals: uniqSorted(positions.map((p) => p.canonical)),
     positionAbstracts: uniqSorted(positions.map((p) => p.abstract)),
@@ -577,10 +588,11 @@ async function main() {
   const revised = new Set(revisions.map((b) => `${b.g.value} ${b.old.value}`));
   const load = (type, properties) => resources(type, properties, latest, revised);
 
-  const [persons, careers, attributeStatements] = await Promise.all([
+  const [persons, careers, attributeStatements, positionReferences] = await Promise.all([
     load("PersonReference", [
       "rdfs:label", "intr:surfaceForm", "intr:normalizedForm", "epig:nomen", "epig:cognomen",
       "epig:hasSocialStatusStatement", "epig:ageAtDeath", "epig:isDivinity", "epig:divinityType",
+      "intr:referencesEntityInContext",
     ]),
     load("CareerStatement", [
       "epig:subject", "epig:order", "epig:positionText", "epig:positionNormalized",
@@ -589,6 +601,7 @@ async function main() {
     load("CareerAttributeStatement", [
       "epig:careerAttributeType", "epig:careerAttributeText", "epig:careerAttributeNormalized",
     ]),
+    load("PositionReference", ["intr:surfaceForm", "intr:referencesEntityInContext"]),
   ]);
   const [benefactions, objectStatements] = await Promise.all([
     load("BenefactionStatement", [
@@ -617,6 +630,15 @@ async function main() {
     [...objectStatements.values()].flat().map((o) => [o.uri, objectTypeOf(o)]),
   );
 
+  const contextsPath = join(INDEX_DIR, "contexts.json");
+  const previous = await readFile(contextsPath, "utf-8").then(JSON.parse, () => null);
+  const contexts = await loadContexts({
+    select,
+    eicEndpoint: EIC_ENDPOINT,
+    provinces: facetsFile.facets.province,
+    known: knownCoordinates(previous),
+  });
+
   const generatedAt = new Date().toISOString();
   const rows = [];
   // Inscriptions whose text is just "?" were never interpreted (36 of them as
@@ -634,13 +656,16 @@ async function main() {
       return {
         ...kept,
         ...interpretation(
-          of(persons), statuses, of(deities), of(careers), attributes, of(benefactions), objects, of(relationships), of(communities), assessed, corrected,
+          row, contexts, of(positionReferences), of(persons), statuses, of(deities), of(careers), attributes, of(benefactions), objects, of(relationships), of(communities), assessed, corrected,
         ),
         assessment: assessed.get(`https://epigratlas.com/inscription/${row.id}`),
       };
     });
     rows.push(...data.inscriptions);
   }
+
+  const byPath = new Map([...contexts.values()].map((c) => [c.path, c]));
+  for (const row of rows) if (row.itemContexts) describeLinks(row.itemContexts, byPath);
 
   const vocab = (field) => uniqSorted(rows.flatMap((r) => r[field]));
   Object.assign(facetsFile, { generatedAt });
@@ -674,6 +699,7 @@ async function main() {
   // Everything is fetched and built before the first write, so a failed query
   // never leaves a half-updated index.
   for (const { path, data } of chunks) await writeFile(path, JSON.stringify(data));
+  await writeFile(contextsPath, JSON.stringify({ generatedAt, contexts: [...contexts.values()] }, null, 1));
   await writeFile(facetsPath, JSON.stringify(facetsFile, null, 2));
   console.log(`Updated ${rows.length} inscriptions in ${INDEX_DIR}`);
 }
