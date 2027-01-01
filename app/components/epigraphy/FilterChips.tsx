@@ -6,6 +6,7 @@ import {
   combinesActorFilters,
   type FacetVocab,
 } from "@/app/lib/epigraphy/local-search";
+import { objectTypeTree } from "@/app/lib/epigraphy/object-hierarchy";
 import TagMultiSelect, { type TagOption } from "./TagMultiSelect";
 import TimeSlider, { formatYear, type TimeSliderProps } from "./TimeSlider";
 import NameAutocompleteInput from "./NameAutocompleteInput";
@@ -127,6 +128,11 @@ export default function FilterChips({
     return m;
   }, [vocab]);
 
+  const objectTypes = useMemo(
+    () => objectTypeTree(vocab?.objectType ?? []),
+    [vocab],
+  );
+
   // Findspots within the selected provinces (all of them when none is set).
   const placesIn = (provinces: string[] | undefined): string[] => [
     ...new Set(
@@ -165,15 +171,19 @@ export default function FilterChips({
     values: string[] | undefined,
     // For chips with a single list: skip the extra click to open it.
     defaultOpen = false,
+    // Value -> the broader value it is listed under.
+    parents?: Map<string, string | undefined>,
   ) {
     const selected = filters[key] ?? [];
     const counts = facetCounts?.[facet];
     const options: TagOption[] = (values ?? []).map((v) => {
-      if (!counts) return { value: v, label: v };
+      const parent = parents?.get(v);
+      if (!counts) return { value: v, label: v, parent };
       const count = counts.get(v) ?? 0;
       return {
         value: v,
         label: v,
+        parent,
         count,
         disabled: count === 0 && !selected.includes(v),
       };
@@ -353,7 +363,9 @@ export default function FilterChips({
           "Object type",
           "objectTypes",
           "objectType",
-          vocab?.objectType,
+          objectTypes.map((o) => o.value),
+          false,
+          new Map(objectTypes.map((o) => [o.value, o.parent])),
         )}
       </Chip>
       <Chip

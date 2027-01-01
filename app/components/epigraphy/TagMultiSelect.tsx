@@ -8,6 +8,9 @@ export type TagOption = {
   label: string;
   count?: number;
   disabled?: boolean;
+  // Value of the broader option this one belongs to. It is listed right after
+  // that option, indented.
+  parent?: string;
 };
 
 type Props = {
@@ -52,14 +55,31 @@ export default function TagMultiSelect({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
-    return options.filter((o) => o.label.toLowerCase().includes(q));
+    const matches = (o: TagOption) => o.label.toLowerCase().includes(q);
+    const hits = new Set(options.filter(matches).map((o) => o.value));
+    // A hit brings its parent along for context, and its children to narrow to.
+    const parentsOfHits = new Set(
+      options.filter(matches).map((o) => o.parent),
+    );
+    return options.filter(
+      (o) =>
+        hits.has(o.value) ||
+        parentsOfHits.has(o.value) ||
+        (o.parent !== undefined && hits.has(o.parent)),
+    );
   }, [options, query]);
 
   function toggle(value: string) {
     if (selected.includes(value)) {
       onChange(selected.filter((v) => v !== value));
     } else {
-      onChange([...selected, value]);
+      // Selected values are alternatives, so a parent next to its child would
+      // make the child pointless: the later choice replaces the earlier one.
+      const parentOf = new Map(options.map((o) => [o.value, o.parent]));
+      const kept = selected.filter(
+        (v) => v !== parentOf.get(value) && parentOf.get(v) !== value,
+      );
+      onChange([...kept, value]);
     }
   }
 
@@ -128,7 +148,8 @@ export default function TagMultiSelect({
                   <li key={o.value}>
                     <label
                       className={
-                        "flex items-center gap-2 px-2 py-1 text-sm " +
+                        "flex items-center gap-2 py-1 pr-2 text-sm " +
+                        (o.parent !== undefined ? "pl-7 " : "pl-2 ") +
                         (isDisabled
                           ? "text-muted-foreground cursor-not-allowed"
                           : "hover:bg-muted cursor-pointer")
