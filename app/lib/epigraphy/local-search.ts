@@ -11,8 +11,8 @@ export type ActorPosition = {
 
 // What an office is limited to: a city, a cult, an iteration … `value` is the
 // normalized form where there is one ("Ammaedara"), and then `text` is the
-// wording ("Ammaedarensium"). Only some offices have been analysed so far
-// (flamines first); the others keep such words in `normalized`.
+// wording ("Ammaedarensium"). Only some offices have been analysed so far;
+// the others keep such words in `normalized`.
 export type PositionAttribute = {
   type: string;
   value: string;
@@ -288,9 +288,15 @@ const ACTOR_FILTERS = [
 
 /** Whether `mentionedAnywhere` can make a difference for these filters. */
 export function combinesActorFilters(f: SearchFilters): boolean {
-  const set = ACTOR_FILTERS.filter((k) => f[k]?.length);
-  // Nomen and cognomen always refer to one person.
-  return set.some((k) => k !== "nomen" && k !== "cognomen") && set.length > 1;
+  // Nomen and cognomen always refer to one person, and a position and its
+  // attributes to one office.
+  const onePost = ATTRIBUTE_KINDS.some((kind) => f[FILTER_OF[kind]]?.length);
+  const conditions = new Set(
+    ACTOR_FILTERS.filter((k) => f[k]?.length).map((k) =>
+      k === "cognomen" ? "nomen" : onePost && k.startsWith("position") ? "position" : k,
+    ),
+  );
+  return conditions.size > 1;
 }
 
 function compile(f: SearchFilters): CompiledFilters {
@@ -347,32 +353,6 @@ function compile(f: SearchFilters): CompiledFilters {
     divinity && ((r) => some(r.divinityTypes, divinity)),
   ];
 
-  if (f.mentionedAnywhere) {
-    rowTests.push(
-      hasName ? (r) => r.actors.some(matchesName) : null,
-      status && ((r) => some(r.socialStatuses, status)),
-      canonical && ((r) => some(r.positionCanonicals, canonical)),
-      abstract && ((r) => some(r.positionAbstracts, abstract)),
-      normalized && ((r) => some(r.positionNormalizeds, normalized)),
-      ...attributes.map(
-        (test): Test<IndexRow> => (r) => r.actors.some((a) => a.positions?.some(test)),
-      ),
-      benefactionType && ((r) => some(r.benefactionTypes, benefactionType)),
-      object && ((r) => some(r.objectTypes, object)),
-      relationshipType && ((r) => some(r.relationshipTypes, relationshipType)),
-      is && ((r) => some(r.relationshipRoles, is)),
-      has && ((r) => some(r.relationshipRoles, has)),
-    );
-    return {
-      row: all(rowTests),
-      actor: null,
-      position: null,
-      samePosition: false,
-      benefaction: null,
-      relationships,
-    };
-  }
-
   const position =
     canonical || abstract || normalized || samePosition
       ? all<ActorPosition>([
@@ -382,6 +362,34 @@ function compile(f: SearchFilters): CompiledFilters {
           ...attributes,
         ])
       : null;
+
+  if (f.mentionedAnywhere) {
+    rowTests.push(
+      hasName ? (r) => r.actors.some(matchesName) : null,
+      status && ((r) => some(r.socialStatuses, status)),
+      // "flamen perpetuus of Ammaedara" is one office, whoever held it.
+      ...(samePosition
+        ? [(r: IndexRow) => r.actors.some((a) => a.positions?.some(position!))]
+        : [
+            canonical && ((r: IndexRow) => some(r.positionCanonicals, canonical)),
+            abstract && ((r: IndexRow) => some(r.positionAbstracts, abstract)),
+            normalized && ((r: IndexRow) => some(r.positionNormalizeds, normalized)),
+          ]),
+      benefactionType && ((r) => some(r.benefactionTypes, benefactionType)),
+      object && ((r) => some(r.objectTypes, object)),
+      relationshipType && ((r) => some(r.relationshipTypes, relationshipType)),
+      is && ((r) => some(r.relationshipRoles, is)),
+      has && ((r) => some(r.relationshipRoles, has)),
+    );
+    return {
+      row: all(rowTests),
+      actor: null,
+      position,
+      samePosition,
+      benefaction: null,
+      relationships,
+    };
+  }
 
   const benefaction =
     benefactionType || object
@@ -620,7 +628,9 @@ export function facetCounts(
     // An attribute belongs to the office the other position filters describe.
     const onePost = samePosition || kind in ATTRIBUTE_TYPE ? position : null;
     // With no other actor filter, any actor will do.
-    const actorValues = !f.mentionedAnywhere && ACTOR_VALUES[kind];
+    const actorValues =
+      (!f.mentionedAnywhere || (onePost && kind.startsWith("position"))) &&
+      ACTOR_VALUES[kind];
     for (const r of rows) {
       if (!matches(r, compiled)) continue;
       const values = actorValues

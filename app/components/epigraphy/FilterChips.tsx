@@ -29,17 +29,18 @@ type ListKey = {
     : never;
 }[keyof SearchFilters];
 
-// What a position is limited to; shown when the index has values for it.
+// What a position is limited to; shown when the index has values for it. The
+// short name is the one search results use ("consul [iteration: 2]").
 const ATTRIBUTE_FIELDS = [
-  ["City or community of the position", "positionCommunities", "positionCommunity"],
-  ["Province or region of the position", "positionRegions", "positionRegion"],
-  ["Military unit of the position", "positionUnits", "positionUnit"],
-  ["Cult served (deity or deified emperor)", "positionCults", "positionCult"],
-  ["Iteration (2 = held for the second time)", "positionIterations", "positionIteration"],
-  ["Status (e.g. designated)", "positionStatuses", "positionStatus"],
-  ["Responsibility", "positionDuties", "positionDuty"],
-  ["Other detail", "positionOthers", "positionOther"],
-] as const satisfies [label: string, key: ListKey, facet: keyof FacetVocab][];
+  ["City or community", "community", "positionCommunities", "positionCommunity"],
+  ["Province or region", "region", "positionRegions", "positionRegion"],
+  ["Military unit", "unit", "positionUnits", "positionUnit"],
+  ["Cult served (deity or deified emperor)", "cult", "positionCults", "positionCult"],
+  ["Iteration (2 = held for the second time)", "iteration", "positionIterations", "positionIteration"],
+  ["Status (e.g. designated)", "status", "positionStatuses", "positionStatus"],
+  ["Responsibility", "duty", "positionDuties", "positionDuty"],
+  ["Other detail", "other", "positionOthers", "positionOther"],
+] as const satisfies [label: string, short: string, key: ListKey, facet: keyof FacetVocab][];
 
 function Chip({
   label,
@@ -208,6 +209,30 @@ export default function FilterChips({
       (filters[k] ?? []).map((v) => displayName.get(`${k}:${v}`) ?? v),
     );
 
+  // Only the details found with the chosen position: a consul has iterations but
+  // no cult. Selected values stay, so that they can be removed.
+  const hasAttributes = ATTRIBUTE_FIELDS.some(([, , , facet]) => vocab?.[facet]?.length);
+  const attributeFields = ATTRIBUTE_FIELDS.flatMap(([label, short, key, facet]) => {
+    const counts = facetCounts?.[facet];
+    const values = [
+      ...new Set([
+        ...(filters[key] ?? []),
+        ...(vocab?.[facet] ?? []).filter((v) => !counts || counts.get(v)),
+      ]),
+    ];
+    if (facet === "positionIteration") values.sort((a, b) => Number(a) - Number(b));
+    return values.length > 0 ? [[label, short, key, facet, values] as const] : [];
+  });
+
+  // "consul [iteration: 2]", as in the search results.
+  const positions = picked("positionNormalizeds", "positionCanonicals", "positionAbstracts");
+  const limits = ATTRIBUTE_FIELDS.flatMap(([, short, key]) =>
+    filters[key]?.length ? [`${short}: ${filters[key].join(" / ")}`] : [],
+  ).join("; ");
+  const positionSummary = limits
+    ? [`${positions.join(" / ")} [${limits}]`.trim()]
+    : positions;
+
   const { datingFrom, datingTo } = filters;
   const dateSummary: string[] = [];
   if (time.enabled) dateSummary.push(formatYear(time.year));
@@ -269,9 +294,6 @@ export default function FilterChips({
           "nomen",
           "cognomen",
           "socialStatuses",
-          "positionCanonicals",
-          "positionAbstracts",
-          "positionNormalizeds",
         )}
       >
         {nameInput("nomen", "Iulius")}
@@ -282,42 +304,41 @@ export default function FilterChips({
           "socialStatus",
           vocab?.socialStatus,
         )}
-        {select(
-          "Position (spelling variants combined)",
-          "positionCanonicals",
-          "positionCanonical",
-          vocab?.positionCanonical,
-        )}
-        {select(
-          "Position (abstract)",
-          "positionAbstracts",
-          "positionAbstract",
-          vocab?.positionAbstract,
-        )}
+      </Chip>
+      <Chip label="Position" selected={positionSummary}>
         {select(
           "Position (normalized)",
           "positionNormalizeds",
           "positionNormalized",
           vocab?.positionNormalized,
         )}
-      </Chip>
-      {ATTRIBUTE_FIELDS.some(([, , facet]) => vocab?.[facet]?.length) && (
-        <Chip
-          label="Position details"
-          selected={picked(...ATTRIBUTE_FIELDS.map(([, key]) => key))}
-        >
-          <p className="text-xs text-muted-foreground">
-            What the position under “Person” was limited to. Recorded for flamines
-            only so far.
-          </p>
-          {ATTRIBUTE_FIELDS.map(
-            ([label, key, facet]) =>
-              !!vocab?.[facet]?.length && (
-                <div key={key}>{select(label, key, facet, vocab[facet])}</div>
-              ),
+        {hasAttributes && (
+          <div className="ml-1 flex flex-col gap-3 border-l-2 border-primary/30 pl-3">
+            <p className="text-xs text-muted-foreground">
+              {attributeFields.length > 0
+                ? "… limited to (same position). Not recorded for every position yet."
+                : "No further details are recorded for this position."}
+            </p>
+            {attributeFields.map(([label, , key, facet, values]) => (
+              <div key={key}>{select(label, key, facet, values)}</div>
+            ))}
+          </div>
+        )}
+        <div className="flex flex-col gap-3 border-t border-border pt-3">
+          {select(
+            "Position (spelling variants combined)",
+            "positionCanonicals",
+            "positionCanonical",
+            vocab?.positionCanonical,
           )}
-        </Chip>
-      )}
+          {select(
+            "Position (abstract)",
+            "positionAbstracts",
+            "positionAbstract",
+            vocab?.positionAbstract,
+          )}
+        </div>
+      </Chip>
       <Chip
         label="Benefaction"
         selected={picked("benefactionTypes", "objectTypes")}

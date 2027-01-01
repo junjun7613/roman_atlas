@@ -967,6 +967,7 @@ export async function queryInscriptionNetwork(edcsId: string): Promise<Inscripti
         UNION {
             # Skip versions revised within the latest graph (see VERSIONING above).
             FILTER NOT EXISTS { GRAPH ?latest { ?newer prov:wasRevisionOf ?career_position } }
+            FILTER NOT EXISTS { GRAPH ?latest { ?career_position prov:wasInvalidatedBy ?withdrawal } }
             GRAPH ?latest {
                 ?career_position a epig:CareerStatement ;
                                  epig:subject ?person .
