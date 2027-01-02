@@ -6,8 +6,9 @@ import SelectedTags from "./SelectedTags";
 export type TagOption = {
   value: string;
   label: string;
+  // Results under the other filters. Options with 0 are left out of the list
+  // unless they are selected, so that they can still be removed.
   count?: number;
-  disabled?: boolean;
   // Value of the broader option this one belongs to. It is listed right after
   // that option, indented.
   parent?: string;
@@ -52,7 +53,8 @@ export default function TagMultiSelect({
     return m;
   }, [options]);
 
-  const filtered = useMemo(() => {
+  // Options matching the typed text, before those without results are left out.
+  const matching = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
     const matches = (o: TagOption) => o.label.toLowerCase().includes(q);
@@ -68,6 +70,15 @@ export default function TagMultiSelect({
         (o.parent !== undefined && hits.has(o.parent)),
     );
   }, [options, query]);
+
+  const filtered = useMemo(() => {
+    const isUseful = (o: TagOption) =>
+      o.count !== 0 || selected.includes(o.value);
+    // A category stays above any subtype that is listed.
+    const parents = new Set(matching.filter(isUseful).map((o) => o.parent));
+    return matching.filter((o) => isUseful(o) || parents.has(o.value));
+  }, [matching, selected]);
+  const hiddenCount = matching.length - filtered.length;
 
   function toggle(value: string) {
     if (selected.includes(value)) {
@@ -135,7 +146,7 @@ export default function TagMultiSelect({
               </button>
             )}
           </div>
-          {filtered.length === 0 ? (
+          {matching.length === 0 ? (
             <div className="p-2 text-xs text-muted-foreground">
               {emptyHint ?? "No matches"}
             </div>
@@ -143,22 +154,18 @@ export default function TagMultiSelect({
             <ul>
               {filtered.map((o) => {
                 const isSelected = selected.includes(o.value);
-                const isDisabled = !!o.disabled && !isSelected;
                 return (
                   <li key={o.value}>
                     <label
                       className={
                         "flex items-center gap-2 py-1 pr-2 text-sm " +
-                        (o.parent !== undefined ? "pl-7 " : "pl-2 ") +
-                        (isDisabled
-                          ? "text-muted-foreground cursor-not-allowed"
-                          : "hover:bg-muted cursor-pointer")
+                        "hover:bg-muted cursor-pointer " +
+                        (o.parent !== undefined ? "pl-7" : "pl-2")
                       }
                     >
                       <input
                         type="checkbox"
                         checked={isSelected}
-                        disabled={isDisabled}
                         onChange={() => toggle(o.value)}
                       />
                       <span className="truncate flex-1">{o.label}</span>
@@ -172,6 +179,11 @@ export default function TagMultiSelect({
                 );
               })}
             </ul>
+          )}
+          {hiddenCount > 0 && (
+            <div className="p-2 text-xs text-muted-foreground">
+              {hiddenCount} more with no results under the current filters
+            </div>
           )}
         </div>
       )}

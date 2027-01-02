@@ -16,8 +16,8 @@ type Props = {
   // Filters apply immediately; there is no separate submit step.
   onChange: (f: SearchFilters) => void;
   vocab: FacetVocab | null;
-  // Per-facet { value -> count } for the current filters, used to grey out
-  // 0-result options and show counts in the dropdowns.
+  // Per-facet { value -> count } for the current filters, used to leave
+  // out 0-result options and show counts in the dropdowns.
   facetCounts: Record<string, Map<string, number>> | null;
   // Single-year filter, shown under "Date" next to the from/to range.
   time: TimeSliderProps;
@@ -178,15 +178,7 @@ export default function FilterChips({
     const counts = facetCounts?.[facet];
     const options: TagOption[] = (values ?? []).map((v) => {
       const parent = parents?.get(v);
-      if (!counts) return { value: v, label: v, parent };
-      const count = counts.get(v) ?? 0;
-      return {
-        value: v,
-        label: v,
-        parent,
-        count,
-        disabled: count === 0 && !selected.includes(v),
-      };
+      return { value: v, label: v, parent, count: counts && (counts.get(v) ?? 0) };
     });
     return (
       <Field label={label}>
