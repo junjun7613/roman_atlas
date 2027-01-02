@@ -18,6 +18,8 @@ type Props = {
   // the user can see which choices still have hits.
   counts?: Map<string, number>;
   placeholder?: string;
+  // Shown instead of "No matches".
+  emptyHint?: string;
 };
 
 const MAX_SUGGESTIONS = 30;
@@ -28,6 +30,7 @@ export default function NameAutocompleteInput({
   onChange,
   counts,
   placeholder,
+  emptyHint,
 }: Props) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -152,7 +155,7 @@ export default function NameAutocompleteInput({
       )}
       {open && query && suggestions.length === 0 && (
         <div className="absolute z-30 mt-1 w-full bg-popover border border-border rounded shadow-lg p-2 text-xs text-muted-foreground">
-          No matches
+          {emptyHint ?? "No matches"}
         </div>
       )}
     </div>

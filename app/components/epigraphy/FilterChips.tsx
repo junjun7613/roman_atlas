@@ -16,6 +16,8 @@ type Props = {
   // Filters apply immediately; there is no separate submit step.
   onChange: (f: SearchFilters) => void;
   vocab: FacetVocab | null;
+  // Whether `vocab` is still on its way; null afterwards means it failed.
+  loading: boolean;
   // Per-facet { value -> count } for the current filters, used to leave
   // out 0-result options and show counts in the dropdowns.
   facetCounts: Record<string, Map<string, number>> | null;
@@ -118,6 +120,7 @@ export default function FilterChips({
   filters,
   onChange,
   vocab,
+  loading,
   facetCounts,
   time,
 }: Props) {
@@ -127,6 +130,13 @@ export default function FilterChips({
     for (const v of vocab?.cognomen ?? []) m.set(`cognomen:${v.key}`, v.display);
     return m;
   }, [vocab]);
+
+  // Without the index, an empty list does not mean "no matches".
+  const emptyHint = vocab
+    ? undefined
+    : loading
+      ? "Loading…"
+      : "Options could not be loaded";
 
   const objectTypes = useMemo(
     () => objectTypeTree(vocab?.objectType ?? []),
@@ -187,6 +197,7 @@ export default function FilterChips({
           selected={selected}
           onChange={(v) => setList(key, v)}
           defaultOpen={defaultOpen}
+          emptyHint={emptyHint}
         />
       </Field>
     );
@@ -200,6 +211,7 @@ export default function FilterChips({
           selected={filters[key] ?? []}
           onChange={(v) => setList(key, v)}
           counts={facetCounts?.[key]}
+          emptyHint={emptyHint}
           placeholder={`Type to select… (e.g. ${example})`}
         />
       </Field>

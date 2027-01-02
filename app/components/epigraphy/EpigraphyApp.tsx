@@ -553,6 +553,7 @@ export default function EpigraphyApp() {
           filters={committedFilters ?? {}}
           onChange={handleSearch}
           vocab={vocab}
+          loading={indexLoading}
           facetCounts={liveFacetCounts}
           time={{
             min: TIME_MIN,
